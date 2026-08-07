@@ -1,0 +1,95 @@
+{
+  "name": "plantuml-vscode",
+  "displayName": "PlantUML (plantuml-ts)",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PlantUML syntax highlighting, live preview, and Markdown-preview rendering — no Java, no plantuml.jar, no server.",
+  "type": "module",
+  "license": "MIT",
+  "publisher": "knowvah",
+  "engines": {
+    "vscode": "^1.125.0",
+    "node": ">=22.0.0"
+  },
+  "categories": ["Programming Languages", "Visualization"],
+  "main": "./dist/extension.js",
+  "icon": "media/icon.png",
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "dev": "node esbuild.config.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "contributes": {
+    "configuration": {
+      "title": "PlantUML",
+      "properties": {
+        "plantuml.preview.renderTimeoutSeconds": {
+          "type": "number",
+          "default": 60,
+          "minimum": 1,
+          "markdownDescription": "Maximum time (in seconds) to render a preview before treating the diagram as non-terminating and aborting to a timeout message. Rendering runs in a worker thread, so this never freezes the editor — raise it for very large diagrams."
+        },
+        "plantuml.preview.theme": {
+          "type": "string",
+          "enum": ["default", "dark", "sketchy", "monochrome"],
+          "default": "default",
+          "markdownDescription": "Theme applied to rendered diagrams. A per-fence `theme=…` option overrides this in Markdown previews."
+        }
+      }
+    },
+    "markdown.markdownItPlugins": true,
+    "markdown.previewStyles": ["./media/plantuml-preview.css"],
+    "languages": [
+      {
+        "id": "plantuml",
+        "aliases": ["PlantUML", "plantuml", "puml"],
+        "extensions": [".puml", ".iuml", ".plantuml", ".pu"],
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./media/icon.svg", "dark": "./media/icon.svg" }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "plantuml",
+        "scopeName": "source.plantuml",
+        "path": "./syntaxes/plantuml.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "plantuml.showPreview",
+        "title": "Open Preview to the Side",
+        "category": "PlantUML",
+        "icon": "$(open-preview)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "plantuml.showPreview",
+          "when": "editorLangId == plantuml",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "plantuml.showPreview",
+          "when": "editorLangId == plantuml"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*",
+    "@knowvah/plantuml-markdown-it": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "@types/vscode": "^1.125.0",
+    "esbuild": "^0.28.0",
+    "markdown-it": "^15.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}
