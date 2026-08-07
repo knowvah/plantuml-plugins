@@ -1,0 +1,22 @@
+{
+  "name": "plantuml-jetbrains",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JetBrains IDE plugin: PlantUML rendering in the Markdown preview and a .puml split editor. The JS half — the Kotlin plugin is built with Gradle.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "bundle": "node esbuild.config.mjs",
+    "bundle:watch": "node esbuild.config.mjs --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.0",
+    "jsdom": "^30.0.1",
+    "vitest": "^4.1.10"
+  },
+  "engines": { "node": ">=22.0.0" }
+}

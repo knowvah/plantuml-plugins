@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: MIT
+ *
+ * Styles for rendered diagrams inside JCEF — shared by the Markdown preview and
+ * the .puml split editor (D6).
+ *
+ * Colors are inherited or derived from `currentColor` rather than hardcoded:
+ * the IDE injects its own theme into these panels, and a fixed palette would
+ * read as broken under half of JetBrains' themes.
+ */
+
+.plantuml-diagram {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 0.5em 0;
+}
+
+.plantuml-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.plantuml-diagram-error {
+  border: 1px solid currentColor;
+  border-left-width: 4px;
+  border-radius: 3px;
+  padding: 0.6em 0.8em;
+  margin: 0.5em 0;
+  font-size: 0.9em;
+  opacity: 0.9;
+}
+
+.plantuml-diagram-error pre {
+  overflow-x: auto;
+  margin: 0.5em 0 0;
+  padding: 0.4em 0.6em;
+  border-radius: 2px;
+  background: rgb(127 127 127 / 12%);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.plantuml-diagram-note {
+  margin: 0.4em 0 0;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
