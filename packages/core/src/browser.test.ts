@@ -1,0 +1,156 @@
+/**
+ * Tests for the client-side render path.
+ *
+ * Same guarantee as render.test.ts, harder to keep: the sync engine cannot
+ * fetch, so an `!include` here fails as PlantUML's welcome placeholder rather
+ * than as an error. Criteria 3–5 are the regression tests for that.
+ *
+ * Assertions are structural, never pixel geometry (D1).
+ */
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { renderDiagram } from './browser.js';
+
+const GOOD = '@startuml\nA -> B\n@enduml';
+const SYNTAX_ERROR = '@startuml\nclazz Foo {\n@enduml';
+const TWO_BLOCKS = '@startuml\nA -> B\n@enduml\n@startuml\nC -> D\n@enduml';
+
+function svgTexts(svg: string): string[] {
+  return [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+}
+
+describe('browser bundle purity', () => {
+  it.each(['browser.ts', 'element.ts'])('%s imports no node: builtin', (file) => {
+    const src = readFileSync(new URL(file, import.meta.url), 'utf8');
+    expect(src).not.toMatch(/from ['"]node:/);
+    expect(src).not.toMatch(/import\(['"]node:/);
+  });
+});
+
+describe('renderDiagram — success', () => {
+  it('returns inline svg with no xml prolog', () => {
+    const out = renderDiagram(GOOD);
+    expect(out.startsWith('<svg')).toBe(true);
+    expect(out).not.toContain('<?xml');
+  });
+
+  it('renders the diagram content', () => {
+    expect(svgTexts(renderDiagram(GOOD))).toEqual(
+      expect.arrayContaining(['A', 'B']),
+    );
+  });
+
+  it('auto-wraps bare source instead of returning the welcome placeholder', () => {
+    const out = renderDiagram('A -> B');
+    expect(out).not.toContain('Welcome to PlantUML!');
+    expect(svgTexts(out)).toEqual(expect.arrayContaining(['A', 'B']));
+  });
+
+  it('renders non-UML diagram types unchanged', () => {
+    const out = renderDiagram('@startjson\n{"a": 1}\n@endjson');
+    expect(out.startsWith('<svg')).toBe(true);
+    expect(out).not.toContain('Welcome to PlantUML!');
+  });
+
+  it('accepts a theme', () => {
+    expect(svgTexts(renderDiagram(GOOD, { theme: 'dark' }))).toEqual(
+      expect.arrayContaining(['A', 'B']),
+    );
+  });
+});
+
+describe('renderDiagram — syntax errors (criterion 3)', () => {
+  it('returns an error panel, not a 0x0 svg', () => {
+    const out = renderDiagram(SYNTAX_ERROR);
+    expect(out).toContain('plantuml-diagram-error');
+    expect(out).toContain('likely a syntax error');
+    expect(out).not.toContain('<svg');
+  });
+
+  it('echoes the offending source, escaped', () => {
+    const out = renderDiagram('@startuml\nclazz <b>x</b> {\n@enduml');
+    expect(out).toContain('&lt;b&gt;');
+    expect(out).not.toContain('<b>');
+  });
+
+  it('honors a custom wrapper class on the panel', () => {
+    expect(renderDiagram(SYNTAX_ERROR, { wrapperClass: 'my-cls' })).toContain(
+      'my-cls-error',
+    );
+  });
+
+  it('never throws', () => {
+    expect(() => renderDiagram('!!!! @@@ ####')).not.toThrow();
+  });
+});
+
+describe('renderDiagram — includes (criterion 4)', () => {
+  const C4 = '@startuml\n!include <C4/C4_Context.puml>\nPerson(u,"U","d")\n@enduml';
+
+  it('refuses a stdlib include with no store, naming the include path', () => {
+    const out = renderDiagram(C4);
+    expect(out).toContain('plantuml-diagram-error');
+    expect(out).toContain('&lt;C4/C4_Context.puml&gt;');
+    expect(out).not.toContain('Welcome to PlantUML!');
+    expect(out).not.toContain('<svg');
+  });
+
+  it('names a relative include too', () => {
+    const out = renderDiagram('@startuml\n!include shared.puml\nA -> B\n@enduml');
+    expect(out).toContain('shared.puml');
+    expect(out).toContain('cannot fetch');
+  });
+
+  it('names an include the store does not carry', () => {
+    const out = renderDiagram('@startuml\n!include a.puml\nA -> B\n@enduml', {
+      includeStore: { 'b.puml': 'A -> B' },
+    });
+    expect(out).toContain('a.puml');
+    expect(out).toContain('not present in the supplied includeStore');
+  });
+
+  it('renders when the store carries the include, keyed as written', () => {
+    const out = renderDiagram('@startuml\n!include shared.puml\n@enduml', {
+      includeStore: { 'shared.puml': 'A -> B : from the store' },
+    });
+    expect(out.startsWith('<svg')).toBe(true);
+    expect(svgTexts(out)).toEqual(
+      expect.arrayContaining(['from the store']),
+    );
+  });
+
+  it('resolves the bracketed stdlib form from a store', () => {
+    const out = renderDiagram('@startuml\n!include <x/y.puml>\n@enduml', {
+      includeStore: { '<x/y.puml>': 'A -> B : bundled' },
+    });
+    expect(svgTexts(out)).toEqual(expect.arrayContaining(['bundled']));
+  });
+});
+
+describe('renderDiagram — multi-block (criterion 5, D8)', () => {
+  it('renders the first block', () => {
+    expect(svgTexts(renderDiagram(TWO_BLOCKS))).toEqual(
+      expect.arrayContaining(['A', 'B']),
+    );
+  });
+
+  it('notes that the remaining blocks were skipped', () => {
+    const out = renderDiagram(TWO_BLOCKS);
+    expect(out).toContain('plantuml-diagram-note');
+    expect(out).toContain('Showing the first of 2 diagrams');
+    expect(out).toContain('1 more was skipped');
+  });
+
+  it('pluralizes correctly for three blocks', () => {
+    const three = `${TWO_BLOCKS}\n@startuml\nE -> F\n@enduml`;
+    expect(renderDiagram(three)).toContain('2 more were skipped');
+  });
+
+  it('adds no note for a single block', () => {
+    expect(renderDiagram(GOOD)).not.toContain('-note');
+  });
+
+  it('adds no note for auto-wrapped bare source', () => {
+    expect(renderDiagram('A -> B')).not.toContain('-note');
+  });
+});
