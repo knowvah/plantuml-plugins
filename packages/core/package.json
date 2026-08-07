@@ -1,0 +1,53 @@
+{
+  "name": "@knowvah/plantuml-core",
+  "version": "0.1.0",
+  "description": "Framework-agnostic PlantUML → SVG render engine for static-site, editor and IDE plugins, powered by the pure-TypeScript @knowvah/plantuml-ts.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "plantuml",
+    "uml",
+    "svg",
+    "@knowvah/plantuml-ts",
+    "render"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./browser": {
+      "import": "./dist/browser/index.js",
+      "types": "./dist/browser/index.d.ts"
+    },
+    "./element": {
+      "import": "./dist/element/index.js",
+      "types": "./dist/element/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-stdlib": "link:../../../../plantuml-ts/packages/stdlib",
+    "@knowvah/plantuml-ts": "link:../../../../plantuml-ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "jsdom": "^30.0.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
