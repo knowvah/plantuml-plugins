@@ -1,0 +1,37 @@
+{
+  "name": "@knowvah/docusaurus-plugin-plantuml",
+  "version": "0.1.0",
+  "description": "Docusaurus/MDX remark plugin: render PlantUML code blocks to inline SVG at build time, or to a React client component.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["docusaurus", "mdx", "remark", "plantuml", "uml", "svg"],
+  "files": ["dist", "README.md", "LICENSE"],
+  "exports": {
+    ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" },
+    "./client": { "import": "./dist/client.js", "types": "./dist/client.d.ts" },
+    "./style.css": "./dist/style.css"
+  },
+  "scripts": {
+    "build": "tsup && cp src/style.css dist/style.css",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*",
+    "@knowvah/plantuml-react": "workspace:*",
+    "unist-util-visit": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.20.1",
+    "@types/react": "^19.2.18",
+    "react": "^19.2.8",
+    "remark": "^15.0.1",
+    "remark-mdx": "^3.1.1",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": { "node": ">=22.0.0" }
+}
