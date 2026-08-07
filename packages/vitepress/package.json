@@ -1,0 +1,62 @@
+{
+  "name": "@knowvah/vitepress-plugin-plantuml",
+  "version": "0.1.0",
+  "description": "VitePress plugin: render PlantUML fenced code blocks to inline SVG at build time, or to a client-rendered web component.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "vitepress",
+    "vitepress-plugin",
+    "plantuml",
+    "uml",
+    "svg"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./client": {
+      "import": "./dist/client.js",
+      "types": "./dist/client.d.ts"
+    },
+    "./style.css": "./dist/style.css",
+    "./markdown-it": {
+      "import": "./dist/markdown-it.js",
+      "types": "./dist/markdown-it.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup && cp src/style.css dist/style.css",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*",
+    "@knowvah/plantuml-markdown-it": "workspace:*"
+  },
+  "peerDependencies": {
+    "vitepress": ">=1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vitepress": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "markdown-it": "^15.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
