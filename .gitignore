@@ -25,3 +25,6 @@ packages/jetbrains/build/
 plans/
 .idea/
 .plan-mission-progress.md
+
+# IntelliJ Platform Gradle Plugin artifact/coordinates cache
+packages/jetbrains/.intellijPlatform/
