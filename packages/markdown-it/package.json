@@ -1,0 +1,48 @@
+{
+  "name": "@knowvah/plantuml-markdown-it",
+  "version": "0.1.0",
+  "description": "markdown-it plugin: render PlantUML fenced code blocks to inline SVG (build time) or a client component. Powered by the pure-TypeScript @knowvah/plantuml-ts.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "markdown-it",
+    "markdown-it-plugin",
+    "plantuml",
+    "uml",
+    "svg",
+    "@knowvah/plantuml-ts"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*"
+  },
+  "peerDependencies": {
+    "markdown-it": ">=14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.1",
+    "markdown-it": "^15.0.0",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
