@@ -1,0 +1,27 @@
+.serena/cache/
+node_modules
+dist
+build
+out
+**/_site
+**/.vitepress/dist
+**/.vitepress/cache
+*.vsix
+*.log
+.DS_Store
+
+# pnpm is the only package manager here.
+package-lock.json
+
+# JetBrains / Gradle
+.gradle/
+packages/jetbrains/build/
+
+# tooling / session artifacts
+.serena/
+.mcp.json
+.agent-notes/
+.claude/
+plans/
+.idea/
+.plan-mission-progress.md
