@@ -1,17 +1,14 @@
 package com.knowvah.plantuml.lang
 
-import com.intellij.lang.Language
 import com.intellij.openapi.fileTypes.LanguageFileType
+import com.knowvah.plantuml.PlantUmlIcons
 import javax.swing.Icon
 
 /**
- * STUB (T13). Registered in plugin.xml from T12 so `buildPlugin` is a real
- * quality gate from batch 4 onward rather than one that only starts working in
- * batch 6. T13 replaces the body; the class name and `INSTANCE` field are
- * referenced by plugin.xml and must not move.
+ * The `.puml` file type. `plugin.xml` references this class and its generated
+ * `INSTANCE` field by name — a Kotlin `object` compiles to exactly that field,
+ * so declaring one explicitly is a JVM signature clash.
  */
-object PlantUmlLanguage : Language("PlantUML")
-
 object PlantUmlFileType : LanguageFileType(PlantUmlLanguage) {
     override fun getName(): String = "PlantUML"
 
@@ -19,8 +16,5 @@ object PlantUmlFileType : LanguageFileType(PlantUmlLanguage) {
 
     override fun getDefaultExtension(): String = "puml"
 
-    override fun getIcon(): Icon? = null
+    override fun getIcon(): Icon = PlantUmlIcons.FILE
 }
-// No explicit INSTANCE field: a Kotlin `object` already compiles to one, which
-// is exactly what plugin.xml's fieldName="INSTANCE" resolves. Declaring it as
-// well is a JVM signature clash.
