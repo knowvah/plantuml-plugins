@@ -30,10 +30,10 @@ no placeholder and no invisible SVG. React reaches that result through a
 pre-resolved `includeStore`, which is the only way `!include` can resolve
 client-side; see [its README](packages/react#include-needs-a-store).
 
-> `plantuml-jetbrains` builds, packages and passes its unit tests, but rendering
-> inside a running IDE has not been verified yet. Do that with
-> `./gradlew runIde`, then open a `.puml` file and a Markdown file containing a
-> `plantuml` fence.
+`plantuml-jetbrains` has been seen rendering in a running IDE — both the Markdown
+preview and the `.puml` split editor, the latter resolving `awslib14` includes
+offline. [STATUS.md](STATUS.md) records what is verified, what is not, and the
+open follow-ups.
 
 **Angular · Svelte · Solid · plain HTML:** use the framework-neutral
 `<plantuml-diagram>` web component from `@knowvah/plantuml-core/element` — no
