@@ -24,6 +24,14 @@ object StdlibAssetStore {
     const val RESOURCE = "/plantuml/stdlib-assets.zip"
 
     /**
+     * `!include`, `!includesub` and friends, capturing the argument. Anchored
+     * to the start of a line: a directive is only a directive there, and the
+     * word appears inside note bodies often enough to matter.
+     */
+    private val INCLUDE_DIRECTIVE =
+        Regex("""^[ \t]*!include(?:sub|url)?[ \t]+(.+)$""", RegexOption.MULTILINE)
+
+    /**
      * The archive, opened once.
      *
      * `ZipFile` needs a file on disk and the archive lives inside the plugin
@@ -57,6 +65,31 @@ object StdlibAssetStore {
             null
         }
     }
+
+    /**
+     * The include store to seed into a page before rendering [source] (D3).
+     *
+     * Sync rendering cannot fetch, so every include a diagram names has to be
+     * resolved on this side and handed over up front. Keys are the include
+     * tokens exactly as the source writes them — brackets and all — because
+     * that is what the renderer looks up.
+     *
+     * Paths this store does not own are left out rather than mapped to
+     * something empty: an unresolved include is reported to the reader, and a
+     * blank one would render as a silently wrong diagram.
+     */
+    fun storeFor(source: String): Map<String, String> =
+        includePathsIn(source)
+            .distinct()
+            .mapNotNull { path -> resolve(path)?.let { path to it } }
+            .toMap()
+
+    /** Every `!include` argument in [source], in the form it was written. */
+    internal fun includePathsIn(source: String): List<String> =
+        INCLUDE_DIRECTIVE.findAll(source)
+            .map { it.groupValues[1].trim() }
+            .filter { it.isNotEmpty() }
+            .toList()
 
     /**
      * Normalize an include path to a zip entry name, or `null` if it could

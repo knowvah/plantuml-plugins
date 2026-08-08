@@ -76,6 +76,62 @@ class StdlibAssetStoreTest {
         assertEquals("tupadr3/common.puml", StdlibAssetStore.entryName("  </tupadr3/common>  "))
     }
 
+    // --- seeding a page from a source (D3) -----------------------------------
+
+    @Test
+    fun `store for a source carries the include keyed as the source wrote it`() {
+        val store = StdlibAssetStore.storeFor(
+            "@startuml\n!include <awslib14/AWSCommon>\nA -> B\n@enduml",
+        )
+        assertEquals(setOf("<awslib14/AWSCommon>"), store.keys)
+        assertTrue(store.values.first().isNotEmpty())
+    }
+
+    @Test
+    fun `an azure diagram gets both the sprite and the header it includes`() {
+        val store = StdlibAssetStore.storeFor(
+            "@startuml\n!include <tupadr3/common>\n!include <tupadr3/devicons2/azure>\n@enduml",
+        )
+        assertEquals(2, store.size)
+    }
+
+    @Test
+    fun `includes this store does not own are left out, not blanked`() {
+        val store = StdlibAssetStore.storeFor("!include shared.puml\n!include <awslib14/AWSCommon>")
+        assertEquals(setOf("<awslib14/AWSCommon>"), store.keys)
+    }
+
+    @Test
+    fun `a repeated include is resolved once`() {
+        val source = "!include <tupadr3/common>\n!include <tupadr3/common>"
+        assertEquals(1, StdlibAssetStore.storeFor(source).size)
+    }
+
+    @Test
+    fun `a source with no includes needs no store`() {
+        assertTrue(StdlibAssetStore.storeFor("@startuml\nA -> B\n@enduml").isEmpty())
+    }
+
+    @Test
+    fun `include is a directive only at the start of a line`() {
+        assertEquals(
+            listOf("<awslib14/AWSCommon>"),
+            StdlibAssetStore.includePathsIn(
+                "  !include <awslib14/AWSCommon>\nnote right: run !include <nope> first",
+            ),
+        )
+    }
+
+    @Test
+    fun `includesub and includeurl are recognized too`() {
+        assertEquals(
+            listOf("<tupadr3/common>!body", "https://example.com/x.puml"),
+            StdlibAssetStore.includePathsIn(
+                "!includesub <tupadr3/common>!body\n!includeurl https://example.com/x.puml",
+            ),
+        )
+    }
+
     // --- the archive itself ---------------------------------------------------
 
     @Test
