@@ -20,6 +20,15 @@
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.intellij.plugins.markdown</depends>
+    <!--
+      JCEF is where diagrams are rendered (D6). It is no longer part of the
+      platform: as of the 2026.x layout it is the bundled "Web Browser (JCEF)"
+      plugin, and its classes are invisible to plugins that do not declare it —
+      the bundled Markdown plugin declares exactly this dependency for its own
+      preview. A runtime that has the plugin but cannot start JCEF is a separate
+      case, handled by JBCefApp.isSupported() with a message in the panel.
+    -->
+    <depends>com.intellij.modules.jcef</depends>
 
     <extensions defaultExtensionNs="com.intellij">
         <!-- T13: the .puml/.iuml file type and its highlighting. -->

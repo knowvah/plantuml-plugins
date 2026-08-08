@@ -62,6 +62,15 @@ dependencies {
         // with every IDE this plugin targets, so it is a dependency, not a
         // download.
         bundledPlugin("org.intellij.plugins.markdown")
+
+        // JCEF is what renders diagrams in both surfaces (D6), and as of the
+        // 2026.x layout it is no longer part of the platform jars: it ships as
+        // the bundled "Web Browser (JCEF)" plugin. Without these, every
+        // com.intellij.ui.jcef and org.cef reference fails to resolve.
+        //   intellij.platform.ui.jcef → JBCefApp, JBCefBrowser
+        //   intellij.libraries.jcef   → org.cef.*, the JCEF library itself
+        bundledModule("intellij.platform.ui.jcef")
+        bundledModule("intellij.libraries.jcef")
     }
     implementation(kotlin("stdlib"))
 
