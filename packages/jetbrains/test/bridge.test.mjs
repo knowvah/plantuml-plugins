@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 const RES = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -39,6 +39,10 @@ function loadScript(name) {
 beforeAll(() => {
   loadScript('plantuml-bundle.js');
   loadScript('bridge.js');
+  // bridge.js auto-starts its mutation-driven renderer. Every suite below
+  // drives rendering explicitly, so the driver is switched off here and tested
+  // on its own terms in the last block.
+  window.PlantUmlBridge.stop();
 });
 
 beforeEach(() => {
@@ -69,11 +73,13 @@ describe('the committed bundle (criterion 1)', () => {
     expect(typeof window.PlantUmlCore.renderDiagram).toBe('function');
   });
 
-  it('exposes exactly the three names Kotlin calls', () => {
+  it('exposes exactly the names Kotlin calls', () => {
     expect(Object.keys(window.PlantUmlBridge).sort()).toEqual([
       'renderAll',
       'renderInto',
       'setIncludeStore',
+      'start',
+      'stop',
     ]);
   });
 });
@@ -223,5 +229,70 @@ describe('setIncludeStore (criterion 5)', () => {
       includeStore: { 'a.puml': 'A -> B : per-call' },
     });
     expect(el.textContent).toContain('per-call');
+  });
+});
+
+describe('the driver', () => {
+  const FENCE = '<pre><code class="language-plantuml">A -&gt; B</code></pre>';
+
+  /** Longer than the bridge's 50 ms coalescing delay. */
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+  afterEach(() => {
+    window.PlantUmlBridge.stop();
+  });
+
+  it('renders fences already present when it starts', () => {
+    document.body.innerHTML = FENCE;
+    window.PlantUmlBridge.start();
+    // Synchronous: the first scan is not deferred, so a preview that arrives
+    // fully formed shows diagrams on its first paint rather than after a blink.
+    expect(document.querySelector('svg')).not.toBeNull();
+  });
+
+  it('renders fences that appear after it starts — the preview-refresh case', async () => {
+    window.PlantUmlBridge.start();
+    document.body.innerHTML = FENCE;
+    expect(document.querySelector('svg')).toBeNull();
+    await settle();
+    expect(document.querySelector('pre')).toBeNull();
+    expect(document.querySelector('svg')).not.toBeNull();
+  });
+
+  it('re-renders on a second change, leaving no stale diagram', async () => {
+    window.PlantUmlBridge.start();
+    document.body.innerHTML = FENCE;
+    await settle();
+    document.body.innerHTML =
+      '<pre><code class="language-plantuml">Charlie -&gt; Dana</code></pre>';
+    await settle();
+    expect(document.querySelectorAll('svg')).toHaveLength(1);
+    expect(document.body.textContent).toContain('Charlie');
+  });
+
+  it('settles instead of looping on its own output', async () => {
+    window.PlantUmlBridge.start();
+    document.body.innerHTML = FENCE;
+    await settle();
+    const first = document.body.innerHTML;
+    await settle();
+    // Its own rendering is a mutation too; an unstable driver would keep
+    // rewriting the body forever.
+    expect(document.body.innerHTML).toBe(first);
+  });
+
+  it('stops when told to', async () => {
+    window.PlantUmlBridge.start();
+    window.PlantUmlBridge.stop();
+    document.body.innerHTML = FENCE;
+    await settle();
+    expect(document.querySelector('pre')).not.toBeNull();
+    expect(document.querySelector('svg')).toBeNull();
+  });
+
+  it('passes its options through to every fence it renders', () => {
+    document.body.innerHTML = FENCE;
+    window.PlantUmlBridge.start({ wrapperClass: 'from-driver' });
+    expect(document.querySelector('.from-driver')).not.toBeNull();
   });
 });

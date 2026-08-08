@@ -15,6 +15,7 @@
  *   window.PlantUmlBridge.renderAll(root, opts)
  *   window.PlantUmlBridge.renderInto(el, source, opts)
  *   window.PlantUmlBridge.setIncludeStore(store)
+ *   window.PlantUmlBridge.start(opts) / .stop()
  */
 (function () {
   'use strict';
@@ -92,9 +93,76 @@
     includeStore = store || {};
   }
 
+  // --- the driver ------------------------------------------------------------
+  //
+  // The Markdown preview injects this file as a plain <script src>. There is no
+  // second injection point and no Kotlin-side hook that runs after the page
+  // loads, so if nothing in here calls `renderAll`, nothing ever will and the
+  // preview shows fences as code. The `.puml` editor drives `renderInto`
+  // directly and simply has no fences for this to find.
+  //
+  // Re-render on mutation, not once: the preview replaces its content in place
+  // on every keystroke, which would otherwise leave the first render as the
+  // only one.
+
+  var RESCAN_DELAY_MS = 50;
+
+  var autoOptions = null;
+  var observer = null;
+  var pendingScan = null;
+
+  function scan() {
+    pendingScan = null;
+    renderAll(document, autoOptions);
+  }
+
+  function scheduleScan() {
+    // Coalesce: one preview refresh arrives as many mutation records.
+    if (pendingScan !== null) clearTimeout(pendingScan);
+    pendingScan = setTimeout(scan, RESCAN_DELAY_MS);
+  }
+
+  /**
+   * Render every fence now, and again whenever the document changes.
+   *
+   * This does not loop, though it is worth seeing why: a scan replaces each
+   * `<pre>` with a rendered `<div>`, which is itself a mutation, which schedules
+   * one more scan — and that one finds no fences left, so it mutates nothing and
+   * the cycle stops. Two scans per refresh, not an infinite regress.
+   */
+  function start(opts) {
+    autoOptions = opts || null;
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scan);
+    } else {
+      scan();
+    }
+    if (!observer && typeof MutationObserver === 'function') {
+      observer = new MutationObserver(scheduleScan);
+      observer.observe(document.documentElement, { childList: true, subtree: true });
+    }
+  }
+
+  /** Stop auto-rendering. Exists for hosts that drive rendering themselves. */
+  function stop() {
+    if (observer) {
+      observer.disconnect();
+      observer = null;
+    }
+    if (pendingScan !== null) {
+      clearTimeout(pendingScan);
+      pendingScan = null;
+    }
+    document.removeEventListener('DOMContentLoaded', scan);
+  }
+
   window.PlantUmlBridge = {
     renderAll: renderAll,
     renderInto: renderInto,
     setIncludeStore: setIncludeStore,
+    start: start,
+    stop: stop,
   };
+
+  start();
 })();
