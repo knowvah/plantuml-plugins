@@ -1,0 +1,56 @@
+<idea-plugin>
+    <id>com.knowvah.plantuml</id>
+    <name>PlantUML (plantuml-ts)</name>
+    <vendor email="scott@scottseely.com" url="https://github.com/knowvah">Scott Seely</vendor>
+
+    <description><![CDATA[
+        Render <a href="https://plantuml.com/">PlantUML</a> diagrams inside the IDE —
+        with no Java runtime, no <code>plantuml.jar</code>, no Graphviz install, and no
+        network round-trip. Rendering runs entirely in-process on a TypeScript port of
+        PlantUML.
+        <ul>
+            <li><b>Markdown preview</b> — <code>plantuml</code>, <code>puml</code> and
+                <code>uml</code> fenced code blocks render as diagrams.</li>
+            <li><b>.puml / .iuml files</b> — syntax highlighting plus a split editor
+                with live preview.</li>
+            <li><b>Offline stdlib</b> — C4, Archimate, AWS and Azure includes resolve
+                from bundled assets.</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.intellij.plugins.markdown</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- T13: the .puml/.iuml file type and its highlighting. -->
+        <fileType
+            name="PlantUML"
+            implementationClass="com.knowvah.plantuml.lang.PlantUmlFileType"
+            fieldName="INSTANCE"
+            language="PlantUML"
+            extensions="puml;iuml;plantuml"/>
+        <lang.syntaxHighlighterFactory
+            language="PlantUML"
+            implementationClass="com.knowvah.plantuml.lang.PlantUmlSyntaxHighlighterFactory"/>
+
+        <!-- T15: the split editor with live preview (D6). -->
+        <fileEditorProvider
+            implementation="com.knowvah.plantuml.preview.PlantUmlPreviewEditorProvider"/>
+    </extensions>
+
+    <!--
+      T14: the Markdown preview integration (D5).
+
+      MarkdownBrowserPreviewExtension is @ApiStatus.Obsolete and used anyway. The
+      alternatives are worse: fenceGeneratingProvider's generateHtml() is
+      @ApiStatus.Internal and gets flagged by the plugin verifier, and a custom
+      MarkdownHtmlPanelProvider would replace the whole preview and conflict with
+      every other plugin extending it. No replacement API has been announced, and
+      the extension is confined to one class — so removing it later is a
+      single-file change.
+    -->
+    <extensions defaultExtensionNs="org.intellij.markdown">
+        <browserPreviewExtensionProvider
+            implementation="com.knowvah.plantuml.markdown.PlantUmlBrowserExtension$Provider"/>
+    </extensions>
+</idea-plugin>
