@@ -93,8 +93,31 @@ class PlantUmlPreviewEditorProviderTest {
     @Test
     fun `render call targets the root element`() {
         val call = PlantUmlPreviewPanel.renderCall("@startuml\nA -> B\n@enduml")
-        assertTrue(call.startsWith("window.PlantUmlBridge.renderInto("))
+        assertTrue(call.contains("window.PlantUmlBridge.renderInto("))
         assertTrue(call.contains("getElementById('${PlantUmlPreviewPanel.ROOT_ID}')"))
+    }
+
+    @Test
+    fun `every render seeds the store first - a sync render cannot fetch`() {
+        val call = PlantUmlPreviewPanel.renderCall("@startuml\nA -> B\n@enduml")
+        assertTrue(call.startsWith("window.PlantUmlBridge.setIncludeStore({});"))
+        assertTrue(call.indexOf("setIncludeStore") < call.indexOf("renderInto"))
+    }
+
+    @Test
+    fun `a vendored stdlib include is resolved into the seeded store`() {
+        val call = PlantUmlPreviewPanel.renderCall("@startuml\n!include <tupadr3/common>\n@enduml")
+        assertTrue(call.contains("'\\x3ctupadr3/common>':"))
+        assertFalse(call.startsWith("window.PlantUmlBridge.setIncludeStore({});"))
+    }
+
+    @Test
+    fun `store literal escapes both halves of every entry`() {
+        assertEquals("{}", PlantUmlPreviewPanel.includeStoreLiteral(emptyMap()))
+        assertEquals(
+            "{'a.puml':'it\\'s'}",
+            PlantUmlPreviewPanel.includeStoreLiteral(mapOf("a.puml" to "it's")),
+        )
     }
 
     @Test

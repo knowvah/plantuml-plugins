@@ -5,6 +5,7 @@ import com.intellij.openapi.util.Disposer
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.jcef.JBCefApp
 import com.intellij.ui.jcef.JBCefBrowser
+import com.knowvah.plantuml.assets.StdlibAssetStore
 import com.knowvah.plantuml.markdown.PlantUmlResourceProvider
 import org.cef.browser.CefBrowser
 import org.cef.browser.CefFrame
@@ -115,10 +116,27 @@ class PlantUmlPreviewPanel : Disposable {
             </html>
             """.trimIndent()
 
-        /** `window.PlantUmlBridge.renderInto(…)` for [text]. */
+        /**
+         * The JS for one refresh: seed the includes this source names, then
+         * render it.
+         *
+         * The seed comes first and is unconditional. Rendering is synchronous
+         * and cannot fetch, so anything not in the store by this point resolves
+         * to nothing — and re-seeding an empty store on a source that dropped
+         * its includes is what keeps a previous file's assets from lingering.
+         */
         internal fun renderCall(text: String): String =
-            "window.PlantUmlBridge.renderInto(" +
+            "window.PlantUmlBridge.setIncludeStore(${includeStoreLiteral(StdlibAssetStore.storeFor(text))});" +
+                "window.PlantUmlBridge.renderInto(" +
                 "document.getElementById('$ROOT_ID'), ${jsStringLiteral(text)});"
+
+        /** A JS object literal for a resolved include store. */
+        internal fun includeStoreLiteral(store: Map<String, String>): String =
+            store.entries.joinToString(
+                separator = ",",
+                prefix = "{",
+                postfix = "}",
+            ) { (path, source) -> "${jsStringLiteral(path)}:${jsStringLiteral(source)}" }
 
         /**
          * Neutralize the one sequence that can end an inline `<script>` early.
