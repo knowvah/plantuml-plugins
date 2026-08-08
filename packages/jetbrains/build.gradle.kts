@@ -64,6 +64,17 @@ dependencies {
         bundledPlugin("org.intellij.plugins.markdown")
     }
     implementation(kotlin("stdlib"))
+
+    // Batch 6's Kotlin tasks each ship unit tests, and their boundaries forbid
+    // editing this file — so the test framework belongs here, with the rest of
+    // T12's build definition, rather than in whichever task hits it first.
+    testImplementation("junit:junit:4.13.2")
+}
+
+tasks.named<Test>("test") {
+    // The lexer tests are plain JUnit over pure functions; they need no IDE
+    // instance, so nothing here spins one up.
+    useJUnit()
 }
 
 kotlin {
