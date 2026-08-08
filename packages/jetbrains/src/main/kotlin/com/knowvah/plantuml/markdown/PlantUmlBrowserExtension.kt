@@ -1,6 +1,9 @@
 package com.knowvah.plantuml.markdown
 
 import com.intellij.openapi.Disposable
+import com.intellij.openapi.application.ReadAction
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.knowvah.plantuml.assets.StdlibAssetStore
 import org.intellij.plugins.markdown.extensions.MarkdownBrowserPreviewExtension
 import org.intellij.plugins.markdown.ui.preview.MarkdownHtmlPanel
 import org.intellij.plugins.markdown.ui.preview.ResourceProvider
@@ -34,15 +37,37 @@ class PlantUmlBrowserExtension(
         get() = MarkdownBrowserPreviewExtension.Priority.DEFAULT
 
     /**
-     * Injected in order: the bundle defines `window.PlantUmlCore`, then
-     * bridge.js defines `window.PlantUmlBridge` on top of it and throws if the
-     * bundle is missing.
+     * Injected in order: the bundle defines `window.PlantUmlCore`, the include
+     * seed defines the store, then bridge.js reads that store and renders.
      */
     override val scripts: List<String> get() = PlantUmlResourceProvider.SCRIPTS
 
     override val styles: List<String> get() = PlantUmlResourceProvider.STYLES
 
-    override val resourceProvider: ResourceProvider = PlantUmlResourceProvider()
+    override val resourceProvider: ResourceProvider = PlantUmlResourceProvider(::includeScript)
+
+    /**
+     * The stdlib assets this document's fences name, resolved from the
+     * vendored archive (D3).
+     *
+     * This is the pre-resolve path, and for the Markdown preview it is the
+     * *only* path: rendering there is synchronous, so it cannot fetch, and
+     * nothing on the Kotlin side can call into the page after the scripts are
+     * injected. Scanning the whole document rather than each fence costs a
+     * regex pass and avoids re-implementing fence parsing.
+     *
+     * Known limitation: scripts load once per preview, so an `!include` added
+     * to a fence afterwards resolves only after the preview is reopened.
+     */
+    private fun includeScript(): String =
+        PlantUmlResourceProvider.includeScriptFor(StdlibAssetStore.storeFor(documentText()))
+
+    private fun documentText(): String {
+        val file = panel.virtualFile ?: return ""
+        return ReadAction.compute<String, RuntimeException> {
+            FileDocumentManager.getInstance().getDocument(file)?.text.orEmpty()
+        }
+    }
 
     override fun dispose() = Unit
 
