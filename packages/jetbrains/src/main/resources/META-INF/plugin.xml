@@ -13,8 +13,9 @@
                 <code>uml</code> fenced code blocks render as diagrams.</li>
             <li><b>.puml / .iuml files</b> — syntax highlighting plus a split editor
                 with live preview.</li>
-            <li><b>Offline stdlib</b> — C4, Archimate, AWS and Azure includes resolve
-                from bundled assets.</li>
+            <li><b>Offline stdlib</b> — <code>awslib14</code> and <code>tupadr3</code>
+                includes, Azure sprites among them, resolve from bundled assets with
+                no network.</li>
         </ul>
     ]]></description>
 

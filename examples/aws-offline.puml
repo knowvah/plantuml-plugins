@@ -1,0 +1,25 @@
+@startuml
+' Manual check for the JetBrains split editor: every include below resolves
+' from the plugin's vendored stdlib-assets.zip, with no network at all.
+' AWSCommon comes first — it defines the AWSEntity and AWSGroupEntity macros
+' the service files expand into.
+!include <awslib14/AWSCommon>
+!include <awslib14/Groups/AWSCloud>
+!include <awslib14/ApplicationIntegration/APIGateway>
+!include <awslib14/Compute/Lambda>
+!include <awslib14/Database/DynamoDB>
+!include <awslib14/Storage/SimpleStorageService>
+
+title Offline AWS render — awslib14
+
+AWSCloudGroup(cloud) {
+  APIGateway(api, "Public API", "REST")
+  Lambda(handler, "Request handler", "Node 22")
+  DynamoDB(table, "Sessions", "on-demand")
+  SimpleStorageService(bucket, "Uploads", "versioned")
+}
+
+api --> handler : invokes
+handler --> table : reads/writes
+handler --> bucket : puts objects
+@enduml

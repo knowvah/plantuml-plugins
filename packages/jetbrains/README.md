@@ -14,7 +14,13 @@ a TypeScript port of PlantUML, inside the JCEF browser the IDE already ships.
 | --- | --- |
 | Markdown preview | ` ```plantuml `, ` ```puml ` and ` ```uml ` fences render as diagrams |
 | `.puml`, `.iuml`, `.plantuml` | File type, syntax highlighting, and a split editor with live preview |
-| Offline stdlib | C4, ArchiMate, Bootstrap, and the vendored AWS and tupadr3 (Azure) assets resolve with no network |
+| Offline stdlib | `awslib14` and `tupadr3` includes — Azure sprites among them — resolve with no network |
+
+> **`<C4/…>`, `<archimate/…>` and the other eager bundles do not resolve here yet.**
+> Those ship with core as lazily-imported JS modules, which a synchronous JCEF
+> render cannot await; only the vendored zip is reachable, and it carries
+> `awslib14` and `tupadr3` only. They work in the build-time hosts (Eleventy,
+> VitePress, Docusaurus, markdown-it).
 
 ## Build
 
