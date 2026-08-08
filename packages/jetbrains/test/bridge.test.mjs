@@ -232,6 +232,26 @@ describe('setIncludeStore (criterion 5)', () => {
   });
 });
 
+describe('a pre-seeded include store', () => {
+  it('is picked up from the global an earlier script defined', () => {
+    // Reload the bridge the way a page would, with the global already set —
+    // this is the Markdown preview's only channel, since nothing there can
+    // call setIncludeStore after the scripts are injected.
+    window.PlantUmlIncludeStore = { '<tupadr3/x.puml>': 'A -> B : pre-seeded' };
+    try {
+      loadScript('bridge.js');
+      window.PlantUmlBridge.stop();
+      const el = document.createElement('div');
+      window.PlantUmlBridge.renderInto(el, '@startuml\n!include <tupadr3/x.puml>\n@enduml');
+      expect(el.textContent).toContain('pre-seeded');
+    } finally {
+      delete window.PlantUmlIncludeStore;
+      loadScript('bridge.js');
+      window.PlantUmlBridge.stop();
+    }
+  });
+});
+
 describe('the driver', () => {
   const FENCE = '<pre><code class="language-plantuml">A -&gt; B</code></pre>';
 

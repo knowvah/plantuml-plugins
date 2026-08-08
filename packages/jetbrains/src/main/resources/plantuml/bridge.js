@@ -35,8 +35,14 @@
    * have this script fetch stdlib assets — which the preview's content policy
    * may block outright — Kotlin can resolve them from the vendored zip and push
    * the results in here before rendering.
+   *
+   * A host that cannot call in — the Markdown preview injects script tags and
+   * offers no hook afterwards — instead defines `window.PlantUmlIncludeStore`
+   * from an earlier script. Reading it here rather than requiring a call is
+   * what makes the store available before this file's own first render,
+   * whatever order the page ends up loading in.
    */
-  var includeStore = {};
+  var includeStore = window.PlantUmlIncludeStore || {};
 
   function core() {
     if (!window.PlantUmlCore || !window.PlantUmlCore.renderDiagram) {
