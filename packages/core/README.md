@@ -4,8 +4,8 @@ Framework-agnostic PlantUML → SVG render logic, powered by the pure-TypeScript
 [`@knowvah/plantuml-ts`](https://github.com/sseely/plantuml-ts). Every adapter in
 [plantuml-plugins](../..) is a thin shell around this package.
 
-> 🚧 **Bootstrap in progress.** `shared.ts` is implemented; the render, browser
-> and element entry points are stubs.
+> **Not published.** All three entry points are implemented and tested; nothing
+> here is on npm. See the [workspace prerequisite](../../README.md#prerequisite-the-engine-is-not-published).
 
 ## Entry points
 

@@ -8,21 +8,32 @@ build time (inline SVG, zero client JS) or client-side. No Java, no server, no
 A pnpm workspace. The framework-agnostic render logic lives in one place; each
 generator gets a thin adapter package, and app frameworks get a component.
 
-> **🚧 Bootstrap in progress.** Nothing here is published to npm, the VS Code
-> Marketplace, or the JetBrains Marketplace. See
+> **Nothing here is published** — not to npm, the VS Code Marketplace, or the
+> JetBrains Marketplace. See
 > [Prerequisite](#prerequisite-the-engine-is-not-published) before running
 > `pnpm install`.
 
 | Package | Target | Status |
 | --- | --- | --- |
-| [`@knowvah/plantuml-core`](packages/core) | — (shared render + parse + browser + `<plantuml-diagram>` element) | 🚧 |
-| [`@knowvah/plantuml-markdown-it`](packages/markdown-it) | any markdown-it host | 🚧 |
-| [`@knowvah/eleventy-plugin-plantuml`](packages/eleventy) | Eleventy (markdown-it) | 🚧 |
-| [`@knowvah/vitepress-plugin-plantuml`](packages/vitepress) | VitePress (markdown-it) | 🚧 |
-| [`@knowvah/docusaurus-plugin-plantuml`](packages/docusaurus) | Docusaurus (MDX/remark) | 🚧 |
-| [`@knowvah/plantuml-react`](packages/react) | React apps (`<PlantUmlDiagram>`) | 🚧 |
-| [`plantuml-vscode`](packages/vscode) | VS Code editor | 🚧 |
-| [`plantuml-jetbrains`](packages/jetbrains) | IntelliJ IDEA & other JetBrains IDEs | 🚧 |
+| [`@knowvah/plantuml-core`](packages/core) | — (shared render + parse + browser + `<plantuml-diagram>` element) | ✅ |
+| [`@knowvah/plantuml-markdown-it`](packages/markdown-it) | any markdown-it host | ✅ |
+| [`@knowvah/eleventy-plugin-plantuml`](packages/eleventy) | Eleventy (markdown-it) | ✅ |
+| [`@knowvah/vitepress-plugin-plantuml`](packages/vitepress) | VitePress (markdown-it) | ✅ |
+| [`@knowvah/docusaurus-plugin-plantuml`](packages/docusaurus) | Docusaurus (MDX/remark) | ✅ |
+| [`@knowvah/plantuml-react`](packages/react) | React apps (`<PlantUmlDiagram>`) | ✅ |
+| [`plantuml-vscode`](packages/vscode) | VS Code editor | ✅ |
+| [`plantuml-jetbrains`](packages/jetbrains) | IntelliJ IDEA & other JetBrains IDEs | ✅ |
+
+The four build-time hosts and React were checked end to end against one C4
+fixture — `!include <C4/C4_Context.puml>` — and each produced the diagram, with
+no placeholder and no invisible SVG. React reaches that result through a
+pre-resolved `includeStore`, which is the only way `!include` can resolve
+client-side; see [its README](packages/react#include-needs-a-store).
+
+> `plantuml-jetbrains` builds, packages and passes its unit tests, but rendering
+> inside a running IDE has not been verified yet. Do that with
+> `./gradlew runIde`, then open a `.puml` file and a Markdown file containing a
+> `plantuml` fence.
 
 **Angular · Svelte · Solid · plain HTML:** use the framework-neutral
 `<plantuml-diagram>` web component from `@knowvah/plantuml-core/element` — no
