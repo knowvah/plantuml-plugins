@@ -4,11 +4,28 @@
   "description": "Eleventy plugin: render PlantUML fenced code blocks to inline SVG at build time, or to a client-rendered web component.",
   "type": "module",
   "license": "MIT",
-  "keywords": ["eleventy", "eleventy-plugin", "11ty", "plantuml", "uml", "svg"],
-  "files": ["dist", "README.md", "LICENSE"],
+  "keywords": [
+    "eleventy",
+    "eleventy-plugin",
+    "11ty",
+    "plantuml",
+    "uml",
+    "svg"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
-    ".": { "import": "./dist/index.js", "types": "./dist/index.d.ts" },
-    "./client": { "import": "./dist/client.js", "types": "./dist/client.d.ts" },
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./client": {
+      "import": "./dist/client.js",
+      "types": "./dist/client.d.ts"
+    },
     "./style.css": "./dist/style.css"
   },
   "scripts": {
@@ -25,14 +42,18 @@
     "@11ty/eleventy": ">=2.0.0"
   },
   "peerDependenciesMeta": {
-    "@11ty/eleventy": { "optional": true }
+    "@11ty/eleventy": {
+      "optional": true
+    }
   },
   "devDependencies": {
-    "@types/node": "^22.20.1",
-    "markdown-it": "^15.0.0",
+    "@types/node": "^22.20.4",
+    "markdown-it": "^15.0.2",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
-  "engines": { "node": ">=22.0.0" }
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }

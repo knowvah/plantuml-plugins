@@ -11,7 +11,10 @@
     "vscode": "^1.125.0",
     "node": ">=22.0.0"
   },
-  "categories": ["Programming Languages", "Visualization"],
+  "categories": [
+    "Programming Languages",
+    "Visualization"
+  ],
   "main": "./dist/extension.js",
   "icon": "media/icon.png",
   "scripts": {
@@ -32,21 +35,40 @@
         },
         "plantuml.preview.theme": {
           "type": "string",
-          "enum": ["default", "dark", "sketchy", "monochrome"],
+          "enum": [
+            "default",
+            "dark",
+            "sketchy",
+            "monochrome"
+          ],
           "default": "default",
           "markdownDescription": "Theme applied to rendered diagrams. A per-fence `theme=…` option overrides this in Markdown previews."
         }
       }
     },
     "markdown.markdownItPlugins": true,
-    "markdown.previewStyles": ["./media/plantuml-preview.css"],
+    "markdown.previewStyles": [
+      "./media/plantuml-preview.css"
+    ],
     "languages": [
       {
         "id": "plantuml",
-        "aliases": ["PlantUML", "plantuml", "puml"],
-        "extensions": [".puml", ".iuml", ".plantuml", ".pu"],
+        "aliases": [
+          "PlantUML",
+          "plantuml",
+          "puml"
+        ],
+        "extensions": [
+          ".puml",
+          ".iuml",
+          ".plantuml",
+          ".pu"
+        ],
         "configuration": "./language-configuration.json",
-        "icon": { "light": "./media/icon.svg", "dark": "./media/icon.svg" }
+        "icon": {
+          "light": "./media/icon.svg",
+          "dark": "./media/icon.svg"
+        }
       }
     ],
     "grammars": [
@@ -85,11 +107,11 @@
     "@knowvah/plantuml-markdown-it": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.1",
-    "@types/vscode": "^1.125.0",
-    "esbuild": "^0.28.0",
-    "markdown-it": "^15.0.0",
+    "@types/node": "^22.20.4",
+    "@types/vscode": "^1.138.0",
+    "esbuild": "^0.28.2",
+    "markdown-it": "^15.0.2",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   }
 }
