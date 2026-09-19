@@ -41,11 +41,11 @@
     "@knowvah/plantuml-ts": "link:../../../../plantuml-ts"
   },
   "devDependencies": {
-    "@types/node": "^22.20.1",
-    "jsdom": "^30.0.1",
+    "@types/node": "^22.20.4",
+    "jsdom": "^30.1.0",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.11"
   },
   "engines": {
     "node": ">=22.0.0"

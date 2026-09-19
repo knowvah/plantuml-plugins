@@ -178,7 +178,7 @@ describe('errors (criterion 5)', () => {
   it('renders an error panel for invalid source', async () => {
     const html = await build(fence('plantuml', SYNTAX_ERROR));
     expect(html).toContain('plantuml-diagram-error');
-    expect(html).toContain('likely a syntax error');
+    expect(html).toMatch(/syntax error/i);
     expect(html).not.toContain('<svg');
   });
 

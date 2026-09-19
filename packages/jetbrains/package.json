@@ -15,9 +15,11 @@
     "@knowvah/plantuml-core": "workspace:*"
   },
   "devDependencies": {
-    "esbuild": "^0.28.0",
-    "jsdom": "^30.0.1",
-    "vitest": "^4.1.10"
+    "esbuild": "^0.28.2",
+    "jsdom": "^30.1.0",
+    "vitest": "^4.1.11"
   },
-  "engines": { "node": ">=22.0.0" }
+  "engines": {
+    "node": ">=22.0.0"
+  }
 }
