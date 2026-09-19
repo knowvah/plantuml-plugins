@@ -78,11 +78,36 @@ pnpm --filter plantuml-jetbrains run bundle
 A Gradle task fails the build on a SHA-256 mismatch, so a stale bundle is loud,
 not silent.
 
-## No CI
+## No CI, and no Dependabot version updates
 
 There are no GitHub Actions workflows, by design: CI cannot `pnpm install` a
 `link:` dependency on an unpublished sibling repo. The quality gates are local
 commands — run them before you push.
+
+The same constraint rules out Dependabot's *update* machinery, which is less
+obvious. Dependabot checks out this repo alone, so the `link:` targets resolve
+to nothing and the job aborts before it reads a manifest:
+
+```
+path_dependencies_not_reachable:
+  "@knowvah/plantuml-stdlib at ../../../../plantuml-ts/packages/stdlib"
+```
+
+So **do not add `.github/dependabot.yml` here.** One was added and reverted; a
+schedule only produces a failing job every week. Nothing about the config is
+wrong — the path dependency is unreachable whatever it says, and Dependabot
+offers no way to exclude one.
+
+Dependabot *alerts* are unaffected and still worth watching: they come from the
+dependency graph, which reads `pnpm-lock.yaml` without installing anything. What
+cannot happen automatically is the fix — so alerts here have to be resolved by
+hand, with `pnpm update` locally. Note the same applies to org-level Dependabot
+security updates: those jobs will fail on this repo too, for the same reason.
+
+Publishing `@knowvah/plantuml-ts` and `@knowvah/plantuml-stdlib` to npm and
+replacing the `link:` protocol with version ranges would fix CI, Dependabot and
+a fresh clone in one move. `@knowvah/theme` is already published from the
+`common` repo, so the machinery exists.
 
 ## Conventional Commits are required
 
