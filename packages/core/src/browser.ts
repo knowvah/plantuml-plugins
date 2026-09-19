@@ -17,7 +17,9 @@ import {
   errorPanelHtml,
   escapeHtml,
   isEmptySvg,
+  isErrorDiagramSvg,
   isWelcomeSvg,
+  plantUmlErrorText,
   toInlineSvg,
   type ThemeName,
 } from './shared.js';
@@ -65,6 +67,15 @@ function asIncludeStore(store: Record<string, string>) {
 
 /** Why this SVG is not a usable diagram, or `undefined` when it is. */
 function svgProblem(svg: string): string | undefined {
+  // Same ordering as render.ts, and for the same reason: PlantUML's error
+  // report sits below its Welcome banner, so the specific check must come
+  // first or the vague one swallows it.
+  if (isErrorDiagramSvg(svg)) {
+    const reported = plantUmlErrorText(svg);
+    return reported
+      ? `PlantUML reported a syntax error: ${reported}`
+      : 'PlantUML reported an error while parsing the diagram.';
+  }
   if (isEmptySvg(svg)) return 'no output — likely a syntax error in the diagram.';
   if (isWelcomeSvg(svg)) {
     return 'the engine returned the PlantUML welcome placeholder instead of a diagram.';

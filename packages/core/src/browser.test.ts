@@ -60,10 +60,12 @@ describe('renderDiagram — success', () => {
 });
 
 describe('renderDiagram — syntax errors (criterion 3)', () => {
-  it('returns an error panel, not a 0x0 svg', () => {
+  it('returns an error panel carrying the parser complaint, not a diagram', () => {
     const out = renderDiagram(SYNTAX_ERROR);
     expect(out).toContain('plantuml-diagram-error');
-    expect(out).toContain('likely a syntax error');
+    expect(out).toMatch(/syntax error/i);
+    // The engine's own words, not a generic message of ours.
+    expect(out).toMatch(/Syntax Error\? \(Assumed diagram type: class\)/);
     expect(out).not.toContain('<svg');
   });
 

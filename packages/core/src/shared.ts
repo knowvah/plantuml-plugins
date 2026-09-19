@@ -164,9 +164,55 @@ export function isWelcomeSvg(svg: string): boolean {
 }
 
 /**
- * True when the engine returned an invisible 0×0 SVG — what a syntax error
- * inside a well-formed `@startuml` block produces. The document is structurally
- * valid, so it embeds without complaint and renders as nothing at all.
+ * Present in PlantUML's own error diagram, which carries the engine version
+ * alongside the offending source and the parser's complaint.
+ */
+export const ERROR_DIAGRAM_MARKER = 'plantuml-ts version';
+
+/**
+ * True when the engine rendered PlantUML's error diagram — the source echoed
+ * back with the parser's complaint drawn beneath it.
+ *
+ * Must be tested *before* {@link isWelcomeSvg}: PlantUML draws the error report
+ * below its Welcome banner, so the welcome text is present here too and would
+ * otherwise claim the diagnosis and discard the specific one.
+ */
+export function isErrorDiagramSvg(svg: string): boolean {
+  return svg.includes(ERROR_DIAGRAM_MARKER);
+}
+
+/**
+ * PlantUML's own complaint, lifted out of its error diagram — e.g.
+ * `Syntax Error? (Assumed diagram type: class)`. Returns `undefined` when the
+ * SVG carries no such line, so callers can fall back to a generic message.
+ *
+ * The engine draws each line of the report as its own `<text>` element, so the
+ * complaint is matched among them rather than parsed positionally.
+ */
+export function plantUmlErrorText(svg: string): string | undefined {
+  for (const [, text] of svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) {
+    if (/error/i.test(text)) return decodeXmlEntities(text).trim();
+  }
+  return undefined;
+}
+
+/** The five entities the engine escapes when drawing text into an SVG. */
+function decodeXmlEntities(text: string): string {
+  return text
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
+
+/**
+ * True when the engine returned an invisible 0×0 SVG. Older engine builds
+ * produced this for a syntax error inside a well-formed `@startuml` block: the
+ * document was structurally valid, so it embedded without complaint and
+ * rendered as nothing at all. Current builds draw the error diagram instead —
+ * see {@link isErrorDiagramSvg} — but this stays as the backstop, because an
+ * invisible diagram is the one failure a reader cannot even see.
  */
 export function isEmptySvg(svg: string): boolean {
   return (

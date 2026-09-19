@@ -24,7 +24,9 @@ import {
   errorPanelHtml,
   escapeHtml,
   isEmptySvg,
+  isErrorDiagramSvg,
   isWelcomeSvg,
+  plantUmlErrorText,
   toInlineSvg,
   type PlantUmlOptions,
   type RenderMode,
@@ -52,8 +54,6 @@ export const EAGER_BUNDLE_NAMES: readonly string[] = Object.keys(EAGER_BUNDLES);
  * names a bundle no registry can serve. The pre-flight below should make it
  * unreachable; this is the backstop for when it is not.
  */
-const ERROR_DIAGRAM_MARKER = 'plantuml-ts version';
-
 /** Matches an include directive and captures its target, one per line. */
 const INCLUDE_RE = /^[ \t]*!include(?:sub|url|_many)?[ \t]+(\S+)/gim;
 
@@ -222,12 +222,19 @@ function childErrorMessage(err: unknown, timeout: number): string {
 
 /** Why this SVG is not a usable diagram, or `undefined` when it is. */
 function svgProblem(svg: string): string | undefined {
+  // Order matters. PlantUML draws its error report beneath the Welcome banner,
+  // so an error diagram also satisfies isWelcomeSvg — checking welcome first
+  // would report "welcome placeholder" for a plain syntax error and throw away
+  // the parser's actual complaint.
+  if (isErrorDiagramSvg(svg)) {
+    const reported = plantUmlErrorText(svg);
+    return reported
+      ? `PlantUML reported a syntax error: ${reported}`
+      : 'PlantUML reported an error while parsing the diagram.';
+  }
   if (isEmptySvg(svg)) return 'no output — likely a syntax error in the diagram.';
   if (isWelcomeSvg(svg)) {
     return 'the engine returned the PlantUML welcome placeholder instead of a diagram.';
-  }
-  if (svg.includes(ERROR_DIAGRAM_MARKER)) {
-    return 'PlantUML reported an error while parsing the diagram.';
   }
   return undefined;
 }
