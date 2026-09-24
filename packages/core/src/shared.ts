@@ -188,12 +188,33 @@ export function isErrorDiagramSvg(svg: string): boolean {
  *
  * The engine draws each line of the report as its own `<text>` element, so the
  * complaint is matched among them rather than parsed positionally.
+ *
+ * Implemented as a forward `indexOf` scan rather than a regex: the prior
+ * `/<text[^>]*>([^<]*)<\/text>/g` was polynomial on input with many `<text`
+ * starts and no closing `>` (each start position re-scanned to end of
+ * string). Every index below only moves forward, so the whole scan is O(n).
  */
 export function plantUmlErrorText(svg: string): string | undefined {
-  for (const [, text] of svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) {
+  const TAG_OPEN = '<text';
+  const TAG_CLOSE = '>';
+  const ELEMENT_CLOSE = '</text>';
+
+  let pos = 0;
+  for (;;) {
+    const tagStart = svg.indexOf(TAG_OPEN, pos);
+    if (tagStart === -1) return undefined;
+
+    const tagEnd = svg.indexOf(TAG_CLOSE, tagStart);
+    if (tagEnd === -1) return undefined;
+
+    const elementEnd = svg.indexOf(ELEMENT_CLOSE, tagEnd);
+    if (elementEnd === -1) return undefined;
+
+    const text = svg.slice(tagEnd + 1, elementEnd);
     if (/error/i.test(text)) return decodeXmlEntities(text).trim();
+
+    pos = elementEnd + ELEMENT_CLOSE.length;
   }
-  return undefined;
 }
 
 /** The five entities the engine escapes when drawing text into an SVG. */

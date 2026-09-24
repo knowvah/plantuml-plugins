@@ -245,6 +245,31 @@ describe('errorPanelHtml', () => {
   });
 });
 
+describe('plantUmlErrorText', () => {
+  it('extracts and decodes the complaint line', () => {
+    const svg = '<text x="1">A &amp; error</text>';
+    expect(plantUmlErrorText(svg)).toBe('A & error');
+  });
+
+  it('returns undefined when no line matches /error/i', () => {
+    const svg = '<text x="1">all good</text>';
+    expect(plantUmlErrorText(svg)).toBeUndefined();
+  });
+
+  it('returns undefined on the Welcome placeholder (no error line)', () => {
+    expect(plantUmlErrorText(ENGINE_WELCOME_SVG)).toBeUndefined();
+  });
+
+  it('does not exhibit polynomial blowup on adversarial input', () => {
+    const adversarial = '<text'.repeat(50_000);
+    const start = performance.now();
+    const result = plantUmlErrorText(adversarial);
+    const elapsed = performance.now() - start;
+    expect(result).toBeUndefined();
+    expect(elapsed).toBeLessThan(100);
+  });
+});
+
 describe('defaults', () => {
   it('exposes the D7 fence language and aliases', () => {
     expect(DEFAULT_RENDER_LANGUAGE).toBe('plantuml');
