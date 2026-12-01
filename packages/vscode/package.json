@@ -110,8 +110,8 @@
     "@types/node": "^22.20.4",
     "@types/vscode": "^1.138.0",
     "esbuild": "^0.28.2",
-    "markdown-it": "^15.0.2",
+    "markdown-it": "^15.0.3",
     "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   }
 }
