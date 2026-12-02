@@ -1,7 +1,7 @@
 {
   "name": "@knowvah/plantuml-markdown-it",
   "version": "0.1.0",
-  "description": "markdown-it plugin: render PlantUML fenced code blocks to inline SVG (build time) or a client component. Powered by the pure-TypeScript @knowvah/plantuml-ts.",
+  "description": "markdown-it plugin: render PlantUML fenced code blocks to inline SVG (build time) or a client component. Powered by the pure-TypeScript @knowvah/plantuml-engine.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -10,7 +10,7 @@
     "plantuml",
     "uml",
     "svg",
-    "@knowvah/plantuml-ts"
+    "@knowvah/plantuml-engine"
   ],
   "files": [
     "dist",

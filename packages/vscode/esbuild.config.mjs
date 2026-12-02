@@ -2,7 +2,7 @@
 // Bundle the extension host and the render worker into single CJS files.
 // `vscode` is provided by the runtime and must stay external; everything else
 // (@knowvah/plantuml-core, @knowvah/plantuml-markdown-it, and the whole
-// @knowvah/plantuml-ts engine) is inlined so the .vsix ships with no
+// @knowvah/plantuml-engine engine) is inlined so the .vsix ships with no
 // node_modules.
 import * as esbuild from 'esbuild';
 

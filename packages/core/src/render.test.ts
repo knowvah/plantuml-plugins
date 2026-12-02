@@ -173,7 +173,7 @@ describe('error contract (criterion 4)', () => {
     expect(html).toContain('plantuml-diagram-error');
     expect(html).toMatch(/syntax error/i);
     // The engine's own words, not a generic message of ours.
-    expect(html).toMatch(/Syntax Error\? \(Assumed diagram type: class\)/);
+    expect(html).toMatch(/Syntax Error\? \(Assumed diagram type: sequence\)/);
     expect(html).not.toContain('<svg');
   });
 

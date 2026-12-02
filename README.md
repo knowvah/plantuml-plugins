@@ -1,7 +1,7 @@
 # plantuml-plugins
 
 Render [PlantUML](https://plantuml.com/) diagrams in static-site generators,
-editors and IDEs, powered by the pure-TypeScript **`@knowvah/plantuml-ts`** — at
+editors and IDEs, powered by the pure-TypeScript **`@knowvah/plantuml-engine`** — at
 build time (inline SVG, zero client JS) or client-side. No Java, no server, no
 `plantuml.jar`.
 
@@ -9,9 +9,8 @@ A pnpm workspace. The framework-agnostic render logic lives in one place; each
 generator gets a thin adapter package, and app frameworks get a component.
 
 > **Nothing here is published** — not to npm, the VS Code Marketplace, or the
-> JetBrains Marketplace. See
-> [Prerequisite](#prerequisite-the-engine-is-not-published) before running
-> `pnpm install`.
+> JetBrains Marketplace. The engine itself, `@knowvah/plantuml-engine`, and its
+> stdlib packages install from npm.
 
 | Package | Target | Status |
 | --- | --- | --- |
@@ -53,22 +52,6 @@ Aliases `puml` and `uml` work identically. Source without a `@start…` directiv
 is auto-wrapped in `@startuml`/`@enduml`. Per-fence options:
 `theme=dark|sketchy|monochrome`, `client`, `build`, `no-render`.
 
-## Prerequisite: the engine is not published
-
-`@knowvah/plantuml-ts` and `@knowvah/plantuml-stdlib*` are **not on npm**. This
-workspace resolves them with `link:` to a sibling working copy, which must be
-checked out **and built** — `pnpm install` fails otherwise.
-
-```bash
-git clone https://github.com/sseely/plantuml-ts.git  # sibling of this repo
-cd plantuml-ts
-npm install && npm run build                          # produces dist/plantuml-ts.js
-```
-
-The sibling repo must sit at `../plantuml-ts` relative to this one. Full detail,
-including how to verify the build output, is in
-[CONTRIBUTING.md](CONTRIBUTING.md#the-engine-is-not-published).
-
 ## Develop
 
 ```bash
@@ -90,9 +73,9 @@ cd packages/jetbrains && ./gradlew buildPlugin
 
 ## Releasing
 
-Nothing is published in v1 — no npm, no Marketplace, no CI. Releases arrive once
-`@knowvah/plantuml-ts` publishes and the `link:` dependency can become a real
-semver range.
+Nothing is published in v1 — no npm, no Marketplace. The engine is on npm now,
+so nothing outside this repo blocks a release. CI runs build, typecheck, test
+and a production dependency audit on every pull request.
 
 ## License
 

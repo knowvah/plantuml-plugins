@@ -4,10 +4,9 @@
  * Build the vendored stdlib asset archive (D3).
  *
  * AWS and tupadr3 — where the Azure sprites live — are remote-only upstream:
- * their eager modules were removed, `remoteStdlib` ships no default baseUrl,
- * and nothing is published, so there is no CDN to fetch from. The JetBrains
- * plugin therefore carries the raw `.puml` assets itself and renders those
- * diagrams with no network at all.
+ * their eager modules were removed and `remoteStdlib` ships no default
+ * baseUrl. The JetBrains plugin therefore carries the raw `.puml` assets
+ * itself and renders those diagrams with no network at all.
  *
  * One zip, not 7,700 loose files: a single hashable artifact that the JVM can
  * read entry-by-entry through java.util.zip.ZipFile.
@@ -22,7 +21,8 @@
  * Usage:  pnpm run build:assets
  */
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { crc32, deflateRawSync } from 'node:zlib';
@@ -36,24 +36,17 @@ const SHA_PATH = `${ZIP_PATH}.sha256`;
  * The two asset trees, named by the `!include` root they serve:
  * `<awslib14/…>` and `<tupadr3/…>`. Entry names are the path below `assets/`,
  * which is exactly what an include path resolves to.
- */
-const SOURCE_PACKAGES = ['stdlib-aws', 'stdlib-tupadr3'];
-
-/**
- * Locate the sibling plantuml-ts `packages/` directory.
  *
- * `stdlib-aws` and `stdlib-tupadr3` are not dependencies of anything in this
- * repo — only their assets are wanted, once, at asset-build time. `stdlib`
- * *is* a dependency of core, and it is a `link:` into the same sibling
- * checkout, so following that symlink locates the others without adding two
- * multi-megabyte packages to the workspace.
+ * Both packages are devDependencies of this one: only their assets are wanted,
+ * once, at asset-build time, so nothing at runtime depends on them.
  */
-function packagesDir() {
-  const override = process.env.PLANTUML_TS_PACKAGES;
-  if (override) return override;
-  const core = realpathSync(join(HERE, '..', 'node_modules', '@knowvah', 'plantuml-core'));
-  const stdlib = realpathSync(join(core, 'node_modules', '@knowvah', 'plantuml-stdlib'));
-  return dirname(stdlib);
+const SOURCE_PACKAGES = ['@knowvah/plantuml-stdlib-aws', '@knowvah/plantuml-stdlib-tupadr3'];
+
+const require = createRequire(import.meta.url);
+
+/** The installed package's `assets/` directory. */
+function assetsDir(pkg) {
+  return join(dirname(require.resolve(`${pkg}/package.json`)), 'assets');
 }
 
 /** Every `.puml` under `dir`, as `{ name, path }` with POSIX-style names. */
@@ -157,8 +150,7 @@ function buildZip(files) {
 
 // --- main --------------------------------------------------------------------
 
-const root = packagesDir();
-const files = SOURCE_PACKAGES.flatMap((pkg) => collect(join(root, pkg, 'assets')));
+const files = SOURCE_PACKAGES.flatMap((pkg) => collect(assetsDir(pkg)));
 // Sorted by name so entry order depends on the content, not on readdir order,
 // which varies by filesystem.
 files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));

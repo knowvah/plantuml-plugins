@@ -64,10 +64,10 @@ Each has a `.sha256` sidecar, and the Gradle build fails if either drifts from
 it — a stale committed artifact fails loudly instead of shipping quietly. Both
 generators are deterministic, so an unchanged input reproduces the same hash.
 
-`build:assets` reads the asset trees out of the sibling `plantuml-ts` checkout
-(found by following core's `@knowvah/plantuml-stdlib` link, or set
-`PLANTUML_TS_PACKAGES`). AWS and tupadr3 are remote-only upstream with no CDN
-behind them, which is why their sources are vendored here rather than fetched.
+`build:assets` reads the asset trees out of the `@knowvah/plantuml-stdlib-aws`
+and `@knowvah/plantuml-stdlib-tupadr3` devDependencies. AWS and tupadr3 are
+remote-only upstream, which is why their sources are vendored here rather than
+fetched at render time.
 
 ## How rendering works
 
