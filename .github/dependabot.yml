@@ -1,0 +1,30 @@
+# Weekly update PRs, which run through ci.yml before anyone merges them.
+# Security updates for advisories are raised separately by Dependabot alerts.
+#
+# This file was once added and reverted: Dependabot could not reach the
+# `link:` dependency on the unpublished engine checkout. The engine now
+# installs from npmjs.org, so nothing here needs a path outside the repo.
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    groups:
+      # One PR per week for routine bumps; majors stay separate for review.
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
