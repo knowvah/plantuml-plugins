@@ -1,7 +1,7 @@
 # @knowvah/plantuml-react
 
 `<PlantUmlDiagram>` — render PlantUML to SVG in a React app, powered by the
-pure-TypeScript [`@knowvah/plantuml-ts`](https://github.com/sseely/plantuml-ts).
+pure-TypeScript [`@knowvah/plantuml-engine`](https://github.com/knowvah/plantuml-engine).
 No server, no Java, no `plantuml.jar`.
 
 ```tsx

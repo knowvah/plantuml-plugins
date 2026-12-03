@@ -65,7 +65,7 @@ describe('renderDiagram — syntax errors (criterion 3)', () => {
     expect(out).toContain('plantuml-diagram-error');
     expect(out).toMatch(/syntax error/i);
     // The engine's own words, not a generic message of ours.
-    expect(out).toMatch(/Syntax Error\? \(Assumed diagram type: class\)/);
+    expect(out).toMatch(/Syntax Error\? \(Assumed diagram type: sequence\)/);
     expect(out).not.toContain('<svg');
   });
 

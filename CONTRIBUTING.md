@@ -4,48 +4,6 @@ Thanks for helping improve **plantuml-plugins**. This is a pnpm workspace; the
 framework-agnostic render logic lives in `@knowvah/plantuml-core` and each
 generator gets a thin adapter package.
 
-## The engine is not published
-
-This is the first thing that will bite you.
-
-`@knowvah/plantuml-ts` — and the stdlib packages `@knowvah/plantuml-stdlib`,
-`@knowvah/plantuml-stdlib-aws`, `@knowvah/plantuml-stdlib-tupadr3` — are **not on
-npm**. Every package here resolves them with pnpm's `link:` protocol, pointing at
-a sibling working copy on your disk:
-
-```
-~/git/
-  plantuml-ts/        ← the engine, cloned and built by you
-  plantuml-plugins/   ← this repo
-```
-
-`link:` does not fetch, build, or verify anything. If the sibling repo is absent,
-`pnpm install` fails with `ERR_PNPM_LINKED_PKG_DIR_NOT_FOUND`. If it is present
-but **unbuilt**, install *succeeds* and the failure moves to build time, as
-`Cannot find module '@knowvah/plantuml-ts'` — the `exports` map points at
-`dist/`, which does not exist on a fresh clone.
-
-Satisfy the prerequisite once:
-
-```bash
-cd ..                                                # alongside plantuml-plugins
-git clone https://github.com/sseely/plantuml-ts.git
-cd plantuml-ts
-npm install
-npm run build
-ls dist/plantuml-ts.js                               # must exist
-```
-
-Then, back in this repo:
-
-```bash
-pnpm install
-pnpm -r build
-```
-
-Re-run `npm run build` in the sibling whenever you pull engine changes. `link:`
-is a symlink, not a copy — stale `dist/` output is served silently.
-
 ## Local development
 
 ```bash
@@ -78,36 +36,17 @@ pnpm --filter plantuml-jetbrains run bundle
 A Gradle task fails the build on a SHA-256 mismatch, so a stale bundle is loud,
 not silent.
 
-## No CI, and no Dependabot version updates
+## CI and Dependabot
 
-There are no GitHub Actions workflows, by design: CI cannot `pnpm install` a
-`link:` dependency on an unpublished sibling repo. The quality gates are local
-commands — run them before you push.
+`.github/workflows/ci.yml` runs the same commands as above, plus
+`pnpm audit --prod --audit-level high`, on every pull request. It does not run
+the JetBrains Gradle build; run that locally when you touch the plugin.
 
-The same constraint rules out Dependabot's *update* machinery, which is less
-obvious. Dependabot checks out this repo alone, so the `link:` targets resolve
-to nothing and the job aborts before it reads a manifest:
-
-```
-path_dependencies_not_reachable:
-  "@knowvah/plantuml-stdlib at ../../../../plantuml-ts/packages/stdlib"
-```
-
-So **do not add `.github/dependabot.yml` here.** One was added and reverted; a
-schedule only produces a failing job every week. Nothing about the config is
-wrong — the path dependency is unreachable whatever it says, and Dependabot
-offers no way to exclude one.
-
-Dependabot *alerts* are unaffected and still worth watching: they come from the
-dependency graph, which reads `pnpm-lock.yaml` without installing anything. What
-cannot happen automatically is the fix — so alerts here have to be resolved by
-hand, with `pnpm update` locally. Note the same applies to org-level Dependabot
-security updates: those jobs will fail on this repo too, for the same reason.
-
-Publishing `@knowvah/plantuml-ts` and `@knowvah/plantuml-stdlib` to npm and
-replacing the `link:` protocol with version ranges would fix CI, Dependabot and
-a fresh clone in one move. `@knowvah/theme` is already published from the
-`common` repo, so the machinery exists.
+The engine and its stdlib packages come from npm, so Dependabot version updates
+work here (`.github/dependabot.yml`). An earlier `dependabot.yml` was reverted
+because the engine was then a `link:` to an unpublished sibling checkout, which
+Dependabot cannot reach. Do not reintroduce a `link:` or `file:` dependency on
+a path outside this repo: it breaks CI, Dependabot and fresh clones at once.
 
 ## Conventional Commits are required
 

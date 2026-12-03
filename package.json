@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Render PlantUML diagrams in static-site generators, editors and IDEs \u2014 powered by the pure-TypeScript @knowvah/plantuml-ts.",
+  "description": "Render PlantUML diagrams in static-site generators, editors and IDEs \u2014 powered by the pure-TypeScript @knowvah/plantuml-engine.",
   "license": "MIT",
   "packageManager": "pnpm@10.34.5",
   "scripts": {

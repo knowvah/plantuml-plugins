@@ -1,11 +1,11 @@
 /**
  * Browser-safe pure helpers and option types shared by the build-time render
  * path, the client-side browser path, and the `<plantuml-diagram>` custom
- * element. No Node built-ins, and no type imports from `@knowvah/plantuml-ts` —
+ * element. No Node built-ins, and no type imports from `@knowvah/plantuml-engine` —
  * core defines its own option surface so an engine API change lands in one file
  * rather than eight packages.
  *
- * The detection helpers here are not defensive padding. `@knowvah/plantuml-ts`
+ * The detection helpers here are not defensive padding. `@knowvah/plantuml-engine`
  * never throws and never renders a readable error: the three most common
  * failure inputs come back either as PlantUML's "Welcome" placeholder diagram
  * or as an invisible 0×0 SVG. Neutralizing those is this module's job.
@@ -167,7 +167,7 @@ export function isWelcomeSvg(svg: string): boolean {
  * Present in PlantUML's own error diagram, which carries the engine version
  * alongside the offending source and the parser's complaint.
  */
-export const ERROR_DIAGRAM_MARKER = 'plantuml-ts version';
+export const ERROR_DIAGRAM_MARKER = 'plantuml-engine version';
 
 /**
  * True when the engine rendered PlantUML's error diagram — the source echoed

@@ -3,7 +3,7 @@
  * Build the self-contained browser bundle the JetBrains plugin loads into JCEF.
  *
  * Everything is inlined — `@knowvah/plantuml-core/browser` and the whole
- * `@knowvah/plantuml-ts` engine — because the plugin ships as a zip and JCEF
+ * `@knowvah/plantuml-engine` engine — because the plugin ships as a zip and JCEF
  * gets no module loader and no network. One IIFE, no imports, no fetches at
  * load time.
  *

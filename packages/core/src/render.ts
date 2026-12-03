@@ -15,7 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve as resolvePath } from 'node:path';
-import { renderAll, stdlibRegistry } from '@knowvah/plantuml-ts';
+import { renderAll, stdlibRegistry } from '@knowvah/plantuml-engine';
 import {
   DEFAULT_ALIASES,
   DEFAULT_RENDER_LANGUAGE,
@@ -175,7 +175,7 @@ const CHILD_SCRIPT = [
 function childEnv(theme: ThemeName, basePath?: string): NodeJS.ProcessEnv {
   return {
     ...process.env,
-    PU_ENGINE: import.meta.resolve('@knowvah/plantuml-ts'),
+    PU_ENGINE: import.meta.resolve('@knowvah/plantuml-engine'),
     PU_STDLIB: import.meta.resolve('@knowvah/plantuml-stdlib'),
     PU_BUNDLES: JSON.stringify(EAGER_BUNDLE_NAMES),
     PU_THEME: theme,
