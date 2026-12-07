@@ -19,7 +19,7 @@
     "@knowvah/plantuml-stdlib-tupadr3": "^0.2.1",
     "esbuild": "^0.28.2",
     "jsdom": "^30.1.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.0.0"
