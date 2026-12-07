@@ -15,8 +15,8 @@
     "@knowvah/plantuml-core": "workspace:*"
   },
   "devDependencies": {
-    "@knowvah/plantuml-stdlib-aws": "^0.2.1",
-    "@knowvah/plantuml-stdlib-tupadr3": "^0.2.1",
+    "@knowvah/plantuml-stdlib-aws": "^0.2.2",
+    "@knowvah/plantuml-stdlib-tupadr3": "^0.2.2",
     "esbuild": "^0.28.2",
     "jsdom": "^30.1.0",
     "vitest": "^4.1.12"
