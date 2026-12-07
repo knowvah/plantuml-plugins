@@ -111,7 +111,7 @@
     "@types/vscode": "^1.138.0",
     "esbuild": "^0.28.2",
     "markdown-it": "^15.0.3",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^4.1.12"
   }
 }
