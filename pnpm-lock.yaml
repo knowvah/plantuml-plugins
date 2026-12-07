@@ -24,8 +24,8 @@ importers:
         version: 0.2.1(@knowvah/plantuml-engine@0.2.1)
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       jsdom:
         specifier: ^30.1.0
         version: 30.1.0
@@ -37,7 +37,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/docusaurus:
     dependencies:
@@ -55,8 +55,8 @@ importers:
         specifier: ^4.0.4
         version: 4.0.4
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -77,7 +77,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/eleventy:
     dependencies:
@@ -89,8 +89,8 @@ importers:
         version: link:../markdown-it
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       markdown-it:
         specifier: ^15.0.3
         version: 15.0.3
@@ -102,7 +102,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/jetbrains:
     dependencies:
@@ -124,7 +124,7 @@ importers:
         version: 30.1.0
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/markdown-it:
     dependencies:
@@ -133,8 +133,8 @@ importers:
         version: link:../core
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       markdown-it:
         specifier: ^15.0.3
         version: 15.0.3
@@ -146,7 +146,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/react:
     dependencies:
@@ -155,8 +155,8 @@ importers:
         version: link:../core
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/react':
         specifier: ^19.3.0
         version: 19.3.0
@@ -180,7 +180,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/vitepress:
     dependencies:
@@ -192,8 +192,8 @@ importers:
         version: link:../markdown-it
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       markdown-it:
         specifier: ^15.0.3
         version: 15.0.3
@@ -205,7 +205,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
   packages/vscode:
     dependencies:
@@ -217,8 +217,8 @@ importers:
         version: link:../markdown-it
     devDependencies:
       '@types/node':
-        specifier: ^22.20.4
-        version: 22.20.4
+        specifier: ^26.6.11
+        version: 26.6.11
       '@types/vscode':
         specifier: ^1.138.0
         version: 1.138.0
@@ -233,7 +233,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0)
+        version: 4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0)
 
 packages:
 
@@ -773,8 +773,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@22.20.4':
-    resolution: {integrity: sha512-zJRE40jpHtKqE/C4fgHrAKQLJuSpzEnP9ff9Y7YtoR3Wd2pwqzlekDeEuUQXjRd+QCYnVnNwuJYmhdk9XV8gvA==}
+  '@types/node@26.6.11':
+    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -1483,8 +1483,8 @@ packages:
   ufo@1.6.4:
     resolution: {integrity: sha512-JFNbkD1Svwe0KvGi8GOeLcP4kAWQ609twvCdcHxq1oSL8svv39ZuSvajcD8B+5D0eL4+s1Is2D/O6KN3qcTeRA==}
 
-  undici-types@6.21.0:
-    resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
 
   undici@8.14.0:
     resolution: {integrity: sha512-MqM6wqORYo0jb1WFUwFKZTFWFz6VeBMPj9op5Hq+RvlrQjISQCyLEfx5+/iqOLWC/LL1HliJ5t0NP1BgYpXeVQ==}
@@ -1958,9 +1958,9 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@22.20.4':
+  '@types/node@26.6.11':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/react-dom@19.3.0(@types/react@19.3.0)':
     dependencies:
@@ -1985,13 +1985,13 @@ snapshots:
       chai: 6.3.0
       tinyrainbow: 3.1.1
 
-  '@vitest/mocker@4.1.12(vite@8.4.0(@types/node@22.20.4)(esbuild@0.28.2))':
+  '@vitest/mocker@4.1.12(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))':
     dependencies:
       '@vitest/spy': 4.1.12
       estree-walker: 3.0.3
       magic-string: 0.30.21
     optionalDependencies:
-      vite: 8.4.0(@types/node@22.20.4)(esbuild@0.28.2)
+      vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
 
   '@vitest/pretty-format@4.1.12':
     dependencies:
@@ -2864,7 +2864,7 @@ snapshots:
 
   ufo@1.6.4: {}
 
-  undici-types@6.21.0: {}
+  undici-types@8.9.0: {}
 
   undici@8.14.0: {}
 
@@ -2911,7 +2911,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite@8.4.0(@types/node@22.20.4)(esbuild@0.28.2):
+  vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -2919,15 +2919,15 @@ snapshots:
       rolldown: 1.3.4
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.4
+      '@types/node': 26.6.11
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
 
-  vitest@4.1.12(@types/node@22.20.4)(esbuild@0.28.2)(jsdom@30.1.0):
+  vitest@4.1.12(@types/node@26.6.11)(esbuild@0.28.2)(jsdom@30.1.0):
     dependencies:
       '@vitest/expect': 4.1.12
-      '@vitest/mocker': 4.1.12(vite@8.4.0(@types/node@22.20.4)(esbuild@0.28.2))
+      '@vitest/mocker': 4.1.12(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2))
       '@vitest/pretty-format': 4.1.12
       '@vitest/runner': 4.1.12
       '@vitest/snapshot': 4.1.12
@@ -2944,10 +2944,10 @@ snapshots:
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
       tinyrainbow: 3.1.1
-      vite: 8.4.0(@types/node@22.20.4)(esbuild@0.28.2)
+      vite: 8.4.0(@types/node@26.6.11)(esbuild@0.28.2)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 22.20.4
+      '@types/node': 26.6.11
       jsdom: 30.1.0
     transitivePeerDependencies:
       - '@vitejs/devtools'

@@ -107,7 +107,7 @@
     "@knowvah/plantuml-markdown-it": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
+    "@types/node": "^26.6.11",
     "@types/vscode": "^1.138.0",
     "esbuild": "^0.28.2",
     "markdown-it": "^15.0.3",
