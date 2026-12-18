@@ -2,12 +2,12 @@ import java.security.MessageDigest
 import java.util.Properties
 
 plugins {
-    // 2.4.x, not 2.1.x: the IDE we compile against ships classes carrying
+    // 2.4 or newer, not 2.1.x: the IDE we compile against ships classes carrying
     // Kotlin 2.4.0 metadata, and an older compiler refuses to read them
     // ("incompatible version of Kotlin ... expected version is 2.1.0").
     // Keep this at or above the Kotlin used by the targeted platform.
-    kotlin("jvm") version "2.4.10"
-    id("org.jetbrains.intellij.platform") version "2.18.1"
+    kotlin("jvm") version "2.5.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
 }
 
 group = providers.gradleProperty("pluginGroup").get()
@@ -127,7 +127,7 @@ val hashedArtifacts = listOf(
     "stdlib-assets.zip" to "build:assets",
 )
 
-val verifyBundleHash by tasks.registering {
+val verifyBundleHash = tasks.register("verifyBundleHash") {
     description = "Fails the build when a committed resource does not match its .sha256 sidecar."
     group = "verification"
 
