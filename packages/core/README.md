@@ -17,26 +17,28 @@ Framework-agnostic PlantUML → SVG render logic, powered by the pure-TypeScript
 
 ## Why this package exists
 
-`@knowvah/plantuml-engine` **never throws**, and never renders a readable error. Its
-three most common failure inputs fail silently instead:
+`@knowvah/plantuml-engine` **never throws**. A failure comes back as an SVG that
+looks like a successful render:
 
-| Input | What the engine returns |
+| Input | What `renderSync` returns |
 | --- | --- |
-| source with no `@start…` directive | PlantUML's "Welcome" placeholder diagram |
-| `!include <C4/…>` with no store configured | PlantUML's "Welcome" placeholder diagram |
-| a syntax error inside `@startuml`/`@enduml` | a structurally valid, invisible 0×0 SVG |
+| source with no `@start…` directive | an image reading "No valid @start/@end found…" |
+| a block that is never closed | an image reading "@startuml without @enduml" |
+| an empty `@startuml`/`@enduml` block | PlantUML's "Welcome" placeholder diagram |
+| a syntax error, or an `!include` with no store | PlantUML's error report, drawn as a diagram |
 
-All three embed into a page without complaint and render as either the wrong
-diagram or nothing at all. So core does **pre-flight validation and post-render
+(For the first two, `renderAll` returns no SVG at all.) All of these embed into a
+page without complaint. So core does **pre-flight validation and post-render
 sniffing** rather than passing engine output straight through:
 
 - no `@start…` directive → auto-wrap in `@startuml`/`@enduml`, *before* rendering
 - `!include` present with no store → error panel naming the include
-- 0×0 result → error panel, "no output — likely a syntax error"
-- Welcome placeholder detected → error panel (a backstop; auto-wrap should make
-  it unreachable)
+- error report, or a missing or unclosed block → error panel with the engine's own
+  complaint
+- Welcome placeholder → error panel
+- 0×0 result → error panel (a backstop; current engines no longer return one)
 
-A Welcome or 0×0 SVG reaching a reader's page is a **defect**, and the tests
+Any of these SVGs reaching a reader's page is a **defect**, and the tests
 assert against it directly, using engine output captured verbatim.
 
 ## Fence syntax

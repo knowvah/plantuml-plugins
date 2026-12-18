@@ -32,7 +32,8 @@ Client-side rendering is synchronous and therefore cannot fetch. Without an
 path** — not a wrong diagram, and not a blank box.
 
 Keys are the include target exactly as written in the directive, brackets
-included for the stdlib form:
+included for the stdlib form. A relative include inside an included file is keyed
+from the diagram's folder instead: `b.puml` named in `lib/a.puml` is `lib/b.puml`.
 
 ```tsx
 <PlantUmlDiagram

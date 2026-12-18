@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup';
+import { defineConfig } from 'tsdown';
 
 export default defineConfig({
   entry: {
@@ -7,19 +7,22 @@ export default defineConfig({
     'element/index': 'src/element.ts',
   },
   format: ['esm'],
+  target: 'es2022',
   dts: true,
   clean: true,
-  treeshake: true,
+  fixedExtension: false,
   // The engine and its stdlib bundles resolve through the consumer's own
   // install; node builtins stay external so browser/ and element/ never pull
   // them in.
-  external: [
-    '@knowvah/plantuml-engine',
-    /^@knowvah\/plantuml-stdlib/,
-    'node:fs',
-    'node:fs/promises',
-    'node:path',
-    'node:url',
-    'node:worker_threads',
-  ],
+  deps: {
+    neverBundle: [
+      '@knowvah/plantuml-engine',
+      /^@knowvah\/plantuml-stdlib/,
+      'node:fs',
+      'node:fs/promises',
+      'node:path',
+      'node:url',
+      'node:worker_threads',
+    ],
+  },
 });

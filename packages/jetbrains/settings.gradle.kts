@@ -3,7 +3,7 @@
 // bundle under src/main/resources/plantuml/, which `pnpm run bundle` refreshes
 // and `verifyBundleHash` guards.
 plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "0.10.0"
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 rootProject.name = "plantuml-jetbrains"

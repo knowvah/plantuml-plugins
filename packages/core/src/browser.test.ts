@@ -69,6 +69,13 @@ describe('renderDiagram — syntax errors (criterion 3)', () => {
     expect(out).not.toContain('<svg');
   });
 
+  it('returns an error panel for a block that is never closed', () => {
+    const out = renderDiagram('@startuml\nA -> B');
+    expect(out).toContain('plantuml-diagram-error');
+    expect(out).toContain('PlantUML found no diagram: @startuml without @enduml');
+    expect(out).not.toContain('<svg');
+  });
+
   it('echoes the offending source, escaped', () => {
     const out = renderDiagram('@startuml\nclazz <b>x</b> {\n@enduml');
     expect(out).toContain('&lt;b&gt;');

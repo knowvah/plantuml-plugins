@@ -32,8 +32,8 @@
     }
   },
   "scripts": {
-    "build": "tsup && cp src/style.css dist/style.css",
-    "dev": "tsup --watch",
+    "build": "tsdown && cp src/style.css dist/style.css",
+    "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -50,11 +50,12 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
-    "markdown-it": "^15.0.3",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.12"
+    "@types/node": "^26.6.12",
+    "markdown-it": "^15.1.0",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.0.0"
