@@ -1,7 +1,7 @@
 {
   "name": "@knowvah/plantuml-react",
   "version": "0.1.0",
-  "description": "React component: render PlantUML diagrams to SVG in the browser. Powered by the pure-TypeScript @knowvah/plantuml-ts.",
+  "description": "React component: render PlantUML diagrams to SVG in the browser. Powered by the pure-TypeScript @knowvah/plantuml-engine.",
   "type": "module",
   "license": "MIT",
   "keywords": [
@@ -9,7 +9,7 @@
     "plantuml",
     "uml",
     "svg",
-    "@knowvah/plantuml-ts"
+    "@knowvah/plantuml-engine"
   ],
   "files": [
     "dist",

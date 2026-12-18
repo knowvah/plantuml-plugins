@@ -10,7 +10,7 @@
  * quietly returns PlantUML's welcome placeholder — so this module refuses the
  * render up front and names the include instead.
  */
-import { renderSync } from '@knowvah/plantuml-ts';
+import { renderSync } from '@knowvah/plantuml-engine';
 import {
   DEFAULT_WRAPPER_CLASS,
   ensureStartDirective,

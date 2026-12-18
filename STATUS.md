@@ -12,14 +12,13 @@ Node v25.2.1, pnpm 10.34.5, Java 21 (Temurin 21.0.1), IntelliJ IDEA 2026.2
 ```bash
 pnpm install                     # needs the sibling engine — see CONTRIBUTING.md
 pnpm -r build                    # exit 0
-pnpm -r test                     # exit 0 — 268 tests across 8 packages
+pnpm -r test                     # exit 0 — 273 tests across 8 packages
 pnpm -r typecheck                # exit 0
 cd packages/jetbrains
 ./gradlew test buildPlugin       # exit 0 — 64 Kotlin tests, 11.4 MB artifact
 ```
 
-Run all four before pushing. There is no CI, by design: it cannot `pnpm install`
-a `link:` dependency on an unpublished sibling repo.
+Run all four before pushing. CI runs everything but the Gradle build.
 
 ## Verified end to end
 
@@ -70,7 +69,7 @@ file-type claim.
    `!include` added to a fence after the preview is open resolves only after
    reopening it. A live fix means `bridge.js` speaking the Markdown preview's
    `BrowserPipe` — host-specific coupling that file currently avoids.
-3. **Four `@knowvah/plantuml-ts` defects to file upstream:** bare source renders
+3. **Four `@knowvah/plantuml-engine` defects to file upstream:** bare source renders
    the Welcome diagram, `!include` with no store renders the Welcome diagram, a
    syntax error renders a 0×0 SVG, and the measurers are unexported. Core works
    around all four.
@@ -78,18 +77,15 @@ file-type claim.
    with `CanvasMeasurer`, so the same source differs slightly between build-time
    and client-side rendering. The real fix is a `deterministicMeasurer` flag
    upstream. Tests here assert structure, never pixels.
-5. **`plantuml-ts` licensing is contradictory** — its `LICENSE` says MIT, its
-   README says GPL-3.0. This repo assumed MIT.
-6. **CI and publishing** arrive together, once the engine is on npm and `link:`
-   can become a real semver range.
+5. **Publishing.** The engine is on npm, so nothing outside this repo blocks
+   publishing the adapters and plugins; none is published yet.
 
 ## Picking this up on another machine
 
-Three things are machine-local and not in git:
+Two things are machine-local and not in git:
 
 | What | Why | Fix |
 | --- | --- | --- |
-| The sibling `plantuml-ts` checkout | `link:` dependency, unpublished | [CONTRIBUTING.md](CONTRIBUTING.md#the-engine-is-not-published) |
 | `packages/jetbrains/local.properties` | points the Gradle build at an installed IDE | [packages/jetbrains/README.md](packages/jetbrains/README.md#build-against-an-installed-ide) — without it the build downloads a ~1.2 GB platform |
 | `plans/` and `.agent-notes/` | gitignored session artifacts | Not required to build or test; the durable content is this file |
 

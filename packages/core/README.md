@@ -1,11 +1,11 @@
 # @knowvah/plantuml-core
 
 Framework-agnostic PlantUML → SVG render logic, powered by the pure-TypeScript
-[`@knowvah/plantuml-ts`](https://github.com/sseely/plantuml-ts). Every adapter in
+[`@knowvah/plantuml-engine`](https://github.com/knowvah/plantuml-engine). Every adapter in
 [plantuml-plugins](../..) is a thin shell around this package.
 
 > **Not published.** All three entry points are implemented and tested; nothing
-> here is on npm. See the [workspace prerequisite](../../README.md#prerequisite-the-engine-is-not-published).
+> here is on npm.
 
 ## Entry points
 
@@ -17,7 +17,7 @@ Framework-agnostic PlantUML → SVG render logic, powered by the pure-TypeScript
 
 ## Why this package exists
 
-`@knowvah/plantuml-ts` **never throws**, and never renders a readable error. Its
+`@knowvah/plantuml-engine` **never throws**, and never renders a readable error. Its
 three most common failure inputs fail silently instead:
 
 | Input | What the engine returns |

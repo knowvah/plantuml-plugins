@@ -12,11 +12,11 @@ export default defineConfig({
   clean: true,
   fixedExtension: false,
   // The engine and its stdlib bundles resolve through the consumer's own
-  // install (link: to the unpublished sibling repo, for now); node builtins
-  // stay external so browser/ and element/ never pull them in.
+  // install; node builtins stay external so browser/ and element/ never pull
+  // them in.
   deps: {
     neverBundle: [
-      '@knowvah/plantuml-ts',
+      '@knowvah/plantuml-engine',
       /^@knowvah\/plantuml-stdlib/,
       'node:fs',
       'node:fs/promises',
