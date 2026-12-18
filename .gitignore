@@ -29,3 +29,6 @@ plans/
 # IntelliJ Platform Gradle Plugin artifact/coordinates cache
 packages/jetbrains/.intellijPlatform/
 packages/jetbrains/local.properties
+
+# IDE (Buildship / VS Code Java) build output
+packages/jetbrains/bin/
