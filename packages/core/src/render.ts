@@ -23,10 +23,7 @@ import {
   ensureStartDirective,
   errorPanelHtml,
   escapeHtml,
-  isEmptySvg,
-  isErrorDiagramSvg,
-  isWelcomeSvg,
-  plantUmlErrorText,
+  svgProblem,
   toInlineSvg,
   type PlantUmlOptions,
   type RenderMode,
@@ -218,27 +215,6 @@ function childErrorMessage(err: unknown, timeout: number): string {
   )}`;
 }
 
-// --- post-render sniffing (D2) ----------------------------------------------
-
-/** Why this SVG is not a usable diagram, or `undefined` when it is. */
-function svgProblem(svg: string): string | undefined {
-  // Order matters. PlantUML draws its error report beneath the Welcome banner,
-  // so an error diagram also satisfies isWelcomeSvg — checking welcome first
-  // would report "welcome placeholder" for a plain syntax error and throw away
-  // the parser's actual complaint.
-  if (isErrorDiagramSvg(svg)) {
-    const reported = plantUmlErrorText(svg);
-    return reported
-      ? `PlantUML reported a syntax error: ${reported}`
-      : 'PlantUML reported an error while parsing the diagram.';
-  }
-  if (isEmptySvg(svg)) return 'no output — likely a syntax error in the diagram.';
-  if (isWelcomeSvg(svg)) {
-    return 'the engine returned the PlantUML welcome placeholder instead of a diagram.';
-  }
-  return undefined;
-}
-
 // --- public surface ---------------------------------------------------------
 
 /** Options accepted by both public render functions. */
@@ -256,7 +232,7 @@ export async function renderPlantUmlSvg(
 ): Promise<string[]> {
   const cfg = resolveConfig(opts);
   // Order matters (D2): wrapping must happen before the engine sees the source,
-  // or bare source silently renders the welcome placeholder instead.
+  // or bare source yields no diagram at all.
   const wrapped = ensureStartDirective(source);
 
   const problem = includeProblem(wrapped, opts.basePath);

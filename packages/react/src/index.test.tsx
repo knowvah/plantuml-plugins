@@ -75,9 +75,10 @@ describe('updates (criterion 2)', () => {
   it('re-renders when source changes', () => {
     const el = mount(<PlantUmlDiagram source={GOOD} />);
     const before = el.innerHTML;
-    rerender(<PlantUmlDiagram source="@startuml\nCharlie -> Dana\n@enduml" />);
+    rerender(<PlantUmlDiagram source={'@startuml\nCharlie -> Dana\n@enduml'} />);
     expect(el.innerHTML).not.toBe(before);
-    expect(el.textContent).toContain('Charlie');
+    // The error panel echoes the source, so check that this is a diagram.
+    expect(el.querySelector('svg')?.textContent).toContain('Charlie');
   });
 
   it('re-renders when theme changes', () => {
@@ -134,7 +135,7 @@ describe('memoization (criterion 4)', () => {
     const spy = vi.spyOn(mod, 'renderDiagram');
 
     mount(<PlantUmlDiagram source={GOOD} />);
-    rerender(<PlantUmlDiagram source="@startuml\nC -> D\n@enduml" />);
+    rerender(<PlantUmlDiagram source={'@startuml\nC -> D\n@enduml'} />);
     expect(spy).toHaveBeenCalledTimes(2);
   });
 });

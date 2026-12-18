@@ -6,9 +6,8 @@
  * rather than eight packages.
  *
  * The detection helpers here are not defensive padding. `@knowvah/plantuml-engine`
- * never throws and never renders a readable error: the three most common
- * failure inputs come back either as PlantUML's "Welcome" placeholder diagram
- * or as an invisible 0×0 SVG. Neutralizing those is this module's job.
+ * never throws: every failure comes back as an SVG that looks like a successful
+ * render. Telling those apart from a diagram is this module's job.
  */
 
 /** How a diagram is rendered: at build time (inline static SVG) or client-side. */
@@ -140,7 +139,7 @@ export function toInlineSvg(svg: string): string {
  * Wrap bare source in `@startuml`/`@enduml`.
  *
  * Source with no `@start…` directive does not render as a diagram — the engine
- * silently returns PlantUML's "Welcome" placeholder instead. Wrapping is
+ * returns an image of a complaint instead ({@link noDiagramText}). Wrapping is
  * therefore a requirement of the render path, not a convenience, and it must
  * run *before* the engine sees the source.
  *
@@ -156,8 +155,7 @@ export function ensureStartDirective(source: string): string {
 
 /**
  * True when the engine returned PlantUML's "Welcome" placeholder instead of the
- * requested diagram. Reached when source carries no `@start…` directive, or
- * when an `!include` cannot be resolved because no store was supplied.
+ * requested diagram, as it does for a block with nothing in it.
  */
 export function isWelcomeSvg(svg: string): boolean {
   return svg.includes(WELCOME_TEXT);
@@ -188,13 +186,41 @@ export function isErrorDiagramSvg(svg: string): boolean {
  *
  * The engine draws each line of the report as its own `<text>` element, so the
  * complaint is matched among them rather than parsed positionally.
- *
- * Implemented as a forward `indexOf` scan rather than a regex: the prior
- * `/<text[^>]*>([^<]*)<\/text>/g` was polynomial on input with many `<text`
- * starts and no closing `>` (each start position re-scanned to end of
- * string). Every index below only moves forward, so the whole scan is O(n).
  */
 export function plantUmlErrorText(svg: string): string | undefined {
+  for (const text of svgTexts(svg)) {
+    if (/error/i.test(text)) return text;
+  }
+  return undefined;
+}
+
+/** What the engine draws when no `@start…`/`@end…` block could be read. */
+const NO_DIAGRAM_RE = /^(?:No valid @start\/@end found\b.*|@start\w+ without @end\w+)$/i;
+
+/**
+ * The engine's complaint when the source holds no complete block — e.g.
+ * `@startuml without @enduml` — or `undefined` when the SVG is anything else.
+ *
+ * Since engine 0.6.0 this image carries neither the Welcome banner nor
+ * {@link ERROR_DIAGRAM_MARKER}. The complaint is its only text, which is what
+ * tells it apart from a diagram whose label quotes the same words.
+ */
+export function noDiagramText(svg: string): string | undefined {
+  const texts = svgTexts(svg);
+  const first = texts.next();
+  if (first.done || !texts.next().done) return undefined;
+  return NO_DIAGRAM_RE.test(first.value) ? first.value : undefined;
+}
+
+/**
+ * The decoded content of each `<text>` element, in document order.
+ *
+ * A forward `indexOf` scan rather than a regex: `/<text[^>]*>([^<]*)<\/text>/g`
+ * is polynomial on input with many `<text` starts and no closing `>` (each
+ * start position re-scans to end of string). Every index below only moves
+ * forward, so the whole scan is O(n).
+ */
+function* svgTexts(svg: string): Generator<string, void> {
   const TAG_OPEN = '<text';
   const TAG_CLOSE = '>';
   const ELEMENT_CLOSE = '</text>';
@@ -202,17 +228,15 @@ export function plantUmlErrorText(svg: string): string | undefined {
   let pos = 0;
   for (;;) {
     const tagStart = svg.indexOf(TAG_OPEN, pos);
-    if (tagStart === -1) return undefined;
+    if (tagStart === -1) return;
 
     const tagEnd = svg.indexOf(TAG_CLOSE, tagStart);
-    if (tagEnd === -1) return undefined;
+    if (tagEnd === -1) return;
 
     const elementEnd = svg.indexOf(ELEMENT_CLOSE, tagEnd);
-    if (elementEnd === -1) return undefined;
+    if (elementEnd === -1) return;
 
-    const text = svg.slice(tagEnd + 1, elementEnd);
-    if (/error/i.test(text)) return decodeXmlEntities(text).trim();
-
+    yield decodeXmlEntities(svg.slice(tagEnd + 1, elementEnd)).trim();
     pos = elementEnd + ELEMENT_CLOSE.length;
   }
 }
@@ -240,6 +264,27 @@ export function isEmptySvg(svg: string): boolean {
     /\bwidth\s*=\s*"0(?:px)?"/.test(svg) ||
     /width\s*:\s*0px\s*;\s*height\s*:\s*0px/.test(svg)
   );
+}
+
+/** Why this SVG is not a usable diagram, or `undefined` when it is. */
+export function svgProblem(svg: string): string | undefined {
+  // Order matters. PlantUML draws its error report beneath the Welcome banner,
+  // so an error diagram also satisfies isWelcomeSvg — checking welcome first
+  // would report "welcome placeholder" for a plain syntax error and throw away
+  // the parser's actual complaint.
+  if (isErrorDiagramSvg(svg)) {
+    const reported = plantUmlErrorText(svg);
+    return reported
+      ? `PlantUML reported a syntax error: ${reported}`
+      : 'PlantUML reported an error while parsing the diagram.';
+  }
+  const noDiagram = noDiagramText(svg);
+  if (noDiagram !== undefined) return `PlantUML found no diagram: ${noDiagram}`;
+  if (isEmptySvg(svg)) return 'no output — likely a syntax error in the diagram.';
+  if (isWelcomeSvg(svg)) {
+    return 'the engine returned the PlantUML welcome placeholder instead of a diagram.';
+  }
+  return undefined;
 }
 
 /**

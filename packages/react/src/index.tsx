@@ -6,7 +6,7 @@
  * import { PlantUmlDiagram } from '@knowvah/plantuml-react';
  * import '@knowvah/plantuml-react/style.css';
  *
- * <PlantUmlDiagram source="@startuml\nAlice -> Bob\n@enduml" theme="dark" />
+ * <PlantUmlDiagram source={'@startuml\nAlice -> Bob\n@enduml'} theme="dark" />
  * ```
  *
  * Rendering is synchronous — every diagram type implements `layoutSync` — so
