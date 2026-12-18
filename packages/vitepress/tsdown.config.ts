@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup';
+import { defineConfig } from 'tsdown';
 
 export default defineConfig({
   entry: {
@@ -7,8 +7,9 @@ export default defineConfig({
     'markdown-it': 'src/markdown-it.ts',
   },
   format: ['esm'],
+  target: 'es2022',
   dts: true,
   clean: true,
-  treeshake: true,
-  external: ['markdown-it', '@knowvah/plantuml-core', '@knowvah/plantuml-markdown-it'],
+  fixedExtension: false,
+  deps: { neverBundle: ['markdown-it', '@knowvah/plantuml-core', '@knowvah/plantuml-markdown-it'] },
 });

@@ -31,8 +31,8 @@
     }
   },
   "scripts": {
-    "build": "tsup",
-    "dev": "tsup --watch",
+    "build": "tsdown",
+    "dev": "tsdown --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -41,11 +41,12 @@
     "@knowvah/plantuml-ts": "link:../../../../plantuml-ts"
   },
   "devDependencies": {
-    "@types/node": "^22.20.4",
-    "jsdom": "^30.1.0",
-    "tsup": "^8.5.1",
-    "typescript": "^5.9.3",
-    "vitest": "^4.1.11"
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.0.0"
