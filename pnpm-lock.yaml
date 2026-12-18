@@ -17,11 +17,11 @@ importers:
   packages/core:
     dependencies:
       '@knowvah/plantuml-engine':
-        specifier: ^0.2.1
-        version: 0.2.1
+        specifier: ^0.7.0
+        version: 0.7.0
       '@knowvah/plantuml-stdlib':
-        specifier: ^0.2.1
-        version: 0.2.1(@knowvah/plantuml-engine@0.2.1)
+        specifier: ^0.7.0
+        version: 0.7.0(@knowvah/plantuml-engine@0.7.0)
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -120,11 +120,11 @@ importers:
         version: link:../core
     devDependencies:
       '@knowvah/plantuml-stdlib-aws':
-        specifier: ^0.2.1
-        version: 0.2.1(@knowvah/plantuml-engine@0.2.1)
+        specifier: ^0.7.0
+        version: 0.7.0(@knowvah/plantuml-engine@0.7.0)
       '@knowvah/plantuml-stdlib-tupadr3':
-        specifier: ^0.2.1
-        version: 0.2.1(@knowvah/plantuml-engine@0.2.1)
+        specifier: ^0.7.0
+        version: 0.7.0(@knowvah/plantuml-engine@0.7.0)
       esbuild:
         specifier: ^0.28.1
         version: 0.28.2
@@ -436,8 +436,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
-  '@knowvah/dot-engine@2.13.1':
-    resolution: {integrity: sha512-eozvk+8XR1XRcie8+tfwU8Ie4sxzuEJbdJLf86PVekRf2NpZm6O/BMA4GJQYzC/CBNlgQlSD/wnp1Sn6xtq4eg==}
+  '@knowvah/dot-engine@2.13.5':
+    resolution: {integrity: sha512-GD+z6Yjc+yVeWgW1AAPkSS/TPeiUriiuGa0Op1K033uoOkdkm/XhysOk3jVjIVadY2Kph9UGagSD3bbS5LC/5g==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       canvas: '>=2 <4'
@@ -445,24 +445,28 @@ packages:
       canvas:
         optional: true
 
-  '@knowvah/plantuml-engine@0.2.1':
-    resolution: {integrity: sha512-lyVL8kIH9BXFNf19QBpcn3EZP3CsJ1H7LMk1RlTlkaBb2uU6MpFQTxorkRkKEB4TjhW1yU3MM06kxp/8rGobSA==}
+  '@knowvah/elk-engine@1.2.3':
+    resolution: {integrity: sha512-hu6itrKrW49tv+Idu8BRG7jEGpytNAmlzhQN/E5+L5Nx5B0lUIHy5H6Kso/Wu7WgSkwcbu+tPuRkJIU+1xuUkQ==}
+    engines: {node: '>=22.0.0'}
+
+  '@knowvah/plantuml-engine@0.7.0':
+    resolution: {integrity: sha512-xT2L+OGtJ/DZCOt+3qb9p05HpJstXN6++OaqL8ZC8EArLu2PClKrZ93x+890VTvdk+G/9EbWRMkwjEIXQDJM6A==}
     engines: {node: '>=26'}
 
-  '@knowvah/plantuml-stdlib-aws@0.2.1':
-    resolution: {integrity: sha512-gIVA0zyxe5xBn7N9zacCIwXY+bfie2ugKfNG5Pj6IRoDbFTrr2ot3lORHOobV8pLZzUSShOh2AiXi38vn0quIw==}
+  '@knowvah/plantuml-stdlib-aws@0.7.0':
+    resolution: {integrity: sha512-o7Mw4AbSTKay9i+RWs9RBkp61TEyIhfdFckn4J+Oubk6XqUsxRtjcwLChp+EQiBElUL3va6437lXqCkjDZoLNA==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.2.1
+      '@knowvah/plantuml-engine': ^0.7.0
 
-  '@knowvah/plantuml-stdlib-tupadr3@0.2.1':
-    resolution: {integrity: sha512-wipePslDFMeB9qo8swcv61/uyEWjXMsTBmHB6SE1Q6D/kBkHKBVh2ruChUekUt7ESzaEGG3FgAgIch2EnvqcuQ==}
+  '@knowvah/plantuml-stdlib-tupadr3@0.7.0':
+    resolution: {integrity: sha512-HMqUiCkldj6t69tkY70dzl36gbRSYHdydTjWQM4LFuR/4O/zzyOoJnribVJYt4v6f7013BA8d6ZFpLg1b8Ixlg==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.2.1
+      '@knowvah/plantuml-engine': ^0.7.0
 
-  '@knowvah/plantuml-stdlib@0.2.1':
-    resolution: {integrity: sha512-6fJcTpmt6rWPk783om6IQPLtsNq3ZDHi9hM0+Z0pAi5fTz63q7CtCvMD6XLJgOX6N6ZomFWEvNlwenA3bFpTgA==}
+  '@knowvah/plantuml-stdlib@0.7.0':
+    resolution: {integrity: sha512-hFEFTQeyfFR7CnF7n/GjThZH5B4l5tdNXvK403FTgaxqZDyxNg5x1Fig/vsLpd2sPVcLiwsqsX6mbU8uPwp19A==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.2.1
+      '@knowvah/plantuml-engine': ^0.7.0
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -883,9 +887,6 @@ packages:
 
   devlop@1.1.0:
     resolution: {integrity: sha512-RWmIqhcFf1lRYBvNmr7qTNuyCt/7/ns2jbpp1+PalgE/rDQcBT0fioSMUpJ93irlUhC5hrg4cYqe6U+0ImW0rA==}
-
-  elkjs@0.12.2:
-    resolution: {integrity: sha512-YC42gyUwsOeKWB/EVTr1abEnNhDEoz+qeLshCBufNW0qrJPcxk+/s1lih4Sbke4BOgjficJGvJ2D9jL/QTC/ew==}
 
   empathic@2.1.0:
     resolution: {integrity: sha512-AnfC1ATldl49/cvZdLPDjBfrRNwbDO05aibiOtzQu3qtlbJtomNLhF30HEtn/7iBz50dlMECqATo3fG0LrdEgw==}
@@ -1638,29 +1639,31 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@knowvah/dot-engine@2.13.1': {}
+  '@knowvah/dot-engine@2.13.5': {}
 
-  '@knowvah/plantuml-engine@0.2.1':
+  '@knowvah/elk-engine@1.2.3': {}
+
+  '@knowvah/plantuml-engine@0.7.0':
     dependencies:
-      '@knowvah/dot-engine': 2.13.1
+      '@knowvah/dot-engine': 2.13.5
+      '@knowvah/elk-engine': 1.2.3
       '@xmldom/xmldom': 0.9.12
-      elkjs: 0.12.2
       katex: 0.19.1
       pako: 3.0.3
     transitivePeerDependencies:
       - canvas
 
-  '@knowvah/plantuml-stdlib-aws@0.2.1(@knowvah/plantuml-engine@0.2.1)':
+  '@knowvah/plantuml-stdlib-aws@0.7.0(@knowvah/plantuml-engine@0.7.0)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.2.1
+      '@knowvah/plantuml-engine': 0.7.0
 
-  '@knowvah/plantuml-stdlib-tupadr3@0.2.1(@knowvah/plantuml-engine@0.2.1)':
+  '@knowvah/plantuml-stdlib-tupadr3@0.7.0(@knowvah/plantuml-engine@0.7.0)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.2.1
+      '@knowvah/plantuml-engine': 0.7.0
 
-  '@knowvah/plantuml-stdlib@0.2.1(@knowvah/plantuml-engine@0.2.1)':
+  '@knowvah/plantuml-stdlib@0.7.0(@knowvah/plantuml-engine@0.7.0)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.2.1
+      '@knowvah/plantuml-engine': 0.7.0
 
   '@oxc-project/types@0.163.0': {}
 
@@ -1925,8 +1928,6 @@ snapshots:
   devlop@1.1.0:
     dependencies:
       dequal: 2.0.3
-
-  elkjs@0.12.2: {}
 
   empathic@2.1.0: {}
 

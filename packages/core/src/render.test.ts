@@ -9,7 +9,7 @@
  * never pixel geometry: Node and the browser measure text with different
  * measurers, so the same source renders at different sizes in each (D1).
  */
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -24,6 +24,7 @@ import {
 
 const GOOD = '@startuml\nA -> B\n@enduml';
 const SYNTAX_ERROR = '@startuml\nclazz Foo {\n@enduml';
+const UNCLOSED = '@startuml\nA -> B';
 const TWO_BLOCKS = '@startuml\nA -> B\n@enduml\n@startuml\nC -> D\n@enduml';
 const C4 = [
   '@startuml',
@@ -152,6 +153,19 @@ describe('renderPlantUmlSvg — relative includes', () => {
     expect(svgTexts(svg)).toEqual(expect.arrayContaining(['from the include']));
   });
 
+  it('resolves a nested include against the folder of the including file', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'puml-core-'));
+    dirs.push(dir);
+    await mkdir(join(dir, 'lib'));
+    await writeFile(join(dir, 'lib', 'outer.puml'), '!include inner.puml\n');
+    await writeFile(join(dir, 'lib', 'inner.puml'), 'A -> B : from the nested include\n');
+    const [svg] = await renderPlantUmlSvg(
+      '@startuml\n!include lib/outer.puml\n@enduml',
+      { basePath: dir },
+    );
+    expect(svgTexts(svg)).toEqual(expect.arrayContaining(['from the nested include']));
+  });
+
   it('rejects a relative include when no basePath was supplied', async () => {
     await expect(
       renderPlantUmlSvg('@startuml\n!include shared.puml\n@enduml'),
@@ -185,6 +199,12 @@ describe('error contract (criterion 4)', () => {
     await expect(
       renderPlantUmlHtml(SYNTAX_ERROR, { onError: 'throw' }),
     ).rejects.toBeInstanceOf(PlantUmlRenderError);
+  });
+
+  it('rejects an unclosed block when onError is throw', async () => {
+    await expect(
+      renderPlantUmlHtml(UNCLOSED, { onError: 'throw' }),
+    ).rejects.toThrow('the source contained no diagram.');
   });
 
   it('escapes the source it echoes into the panel', async () => {

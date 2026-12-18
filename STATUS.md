@@ -69,10 +69,10 @@ file-type claim.
    `!include` added to a fence after the preview is open resolves only after
    reopening it. A live fix means `bridge.js` speaking the Markdown preview's
    `BrowserPipe` — host-specific coupling that file currently avoids.
-3. **Four `@knowvah/plantuml-engine` defects to file upstream:** bare source renders
-   the Welcome diagram, `!include` with no store renders the Welcome diagram, a
-   syntax error renders a 0×0 SVG, and the measurers are unexported. Core works
-   around all four.
+3. **`@knowvah/plantuml-engine` reports failures only as SVGs.** A syntax error, a
+   missing or unclosed `@start…` block, and `!include` with no store all come back
+   as an image, so core recognizes them by their text. A structured result
+   upstream would remove that coupling. The measurers are also unexported.
 4. **Build-vs-client geometry.** Node measures with `FormulaMeasurer`, browsers
    with `CanvasMeasurer`, so the same source differs slightly between build-time
    and client-side rendering. The real fix is a `deterministicMeasurer` flag
