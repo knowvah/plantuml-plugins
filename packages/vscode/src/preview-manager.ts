@@ -5,6 +5,7 @@
  * the `vscode` API, so everything testable lives in `preview.ts` and
  * `render-service.ts` instead.
  */
+import { dirname } from 'node:path';
 import * as vscode from 'vscode';
 import type { ThemeName } from '@knowvah/plantuml-core';
 import { previewDocument } from './preview.js';
@@ -45,6 +46,7 @@ export class PreviewManager {
     const result = await this.renderer.render({
       source: document.getText(),
       theme: configuredTheme(),
+      basePath: includeFolder(document.uri),
     });
     // The panel may have been closed while the worker was running.
     if (this.panels.has(document.uri.toString())) {
@@ -56,6 +58,11 @@ export class PreviewManager {
     for (const panel of this.panels.values()) panel.dispose();
     this.panels.clear();
   }
+}
+
+/** Where a document's relative includes are read from, if it is on disk. */
+function includeFolder(uri: vscode.Uri): string | undefined {
+  return uri.scheme === 'file' ? dirname(uri.fsPath) : undefined;
 }
 
 export function configuredTheme(): ThemeName {

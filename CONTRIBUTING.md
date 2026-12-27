@@ -67,6 +67,99 @@ because the engine was then a `link:` to an unpublished sibling checkout, which
 Dependabot cannot reach. Do not reintroduce a `link:` or `file:` dependency on
 a path outside this repo: it breaks CI, Dependabot and fresh clones at once.
 
+## Releasing the VS Code extension
+
+`plantuml-vscode` goes to the VS Code Marketplace and Open VSX, both from one
+`.vsix`:
+
+1. In a pull request, raise `version` in `packages/vscode/package.json` and
+   describe the changes in `packages/vscode/CHANGELOG.md`.
+2. Test the packaged extension in a real VS Code. This downloads VS Code the
+   first time; CI runs it too.
+
+   ```bash
+   pnpm -r build
+   pnpm --filter plantuml-vscode test:vscode          # oldest supported, then latest
+   ```
+
+3. After merging, run the **Publish VS Code Extension** workflow on `main`. It
+   skips a registry that already has this version, so it is safe to run again.
+
+The workflow signs in to the Marketplace through the `vscode-marketplace`
+environment, with no stored token. See
+[First-time publishing setup](#first-time-publishing-setup).
+
+To support only newer VS Code versions, raise `engines.vscode` and
+`@types/vscode` together. Keep them low: editors that install from Open VSX are
+often based on an older VS Code.
+
+### First-time publishing setup
+
+A maintainer does this once. It reuses the Entra app that publishes `dot-vscode`,
+which is already a member of the `knowvah` Marketplace publisher. You need the
+`az` and `gh` CLIs, rights to edit that app, and admin on this repo.
+
+**1. Create the environment**, limited to `main`:
+
+```bash
+gh api -X PUT repos/knowvah/plantuml-plugins/environments/vscode-marketplace \
+  -F 'deployment_branch_policy[protected_branches]=false' \
+  -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api -X POST \
+  repos/knowvah/plantuml-plugins/environments/vscode-marketplace/deployment-branch-policies \
+  -f name=main
+```
+
+**2. Let the workflow sign in to Azure.** Sign in to the tenant that holds the
+app, then find the app that trusts `dot-plugins`:
+
+```bash
+az login --tenant <tenant-id>
+for id in $(az ad app list --all --query '[].appId' -o tsv); do
+  az ad app federated-credential list --id "$id" --query '[].subject' -o tsv |
+    grep -q dot-plugins && echo "$id"
+done
+```
+
+Add a credential for this repo to that app:
+
+```bash
+az ad app federated-credential create --id <app-id> --parameters '{
+  "name": "plantuml-plugins-vscode-marketplace",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:knowvah@285210225/plantuml-plugins@1327884084:environment:vscode-marketplace",
+  "audiences": ["api://AzureADTokenExchange"]
+}'
+```
+
+The numbers in the subject are GitHub's IDs for the owner and the repo. It must
+match exactly. To check the part before `:environment:`, run
+`gh api repos/knowvah/plantuml-plugins/actions/oidc/customization/sub`.
+
+**3. Get an Open VSX token.** Sign in to [open-vsx.org](https://open-vsx.org)
+with an account that can publish to the `knowvah` namespace, and create a token
+under Settings → Access Tokens. It is shown only once. The one `dot-plugins` uses
+cannot be read back from GitHub, so create another unless you saved it.
+
+**4. Add the secrets.** Each command asks for the value:
+
+```bash
+gh secret set AZURE_CLIENT_ID --repo knowvah/plantuml-plugins --env vscode-marketplace
+gh secret set AZURE_TENANT_ID --repo knowvah/plantuml-plugins --env vscode-marketplace
+gh secret set OVSX_PAT --repo knowvah/plantuml-plugins --env vscode-marketplace
+```
+
+`AZURE_CLIENT_ID` is the app ID from step 2, and `AZURE_TENANT_ID` the tenant.
+
+**5. Make the repo public**, or the listing's homepage, issues and license links
+are dead for users. This exposes the whole Git history, pull requests and
+issues, so check them for secrets first:
+
+```bash
+gh repo edit knowvah/plantuml-plugins --visibility public \
+  --accept-visibility-change-consequences
+```
+
 ## Conventional Commits are required
 
 Every commit (and every squash-PR title) must follow

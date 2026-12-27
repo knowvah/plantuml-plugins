@@ -1,15 +1,35 @@
 {
   "name": "plantuml-vscode",
-  "displayName": "PlantUML (plantuml-ts)",
+  "displayName": "PlantUML Preview & Syntax",
   "version": "0.1.0",
   "private": true,
   "description": "PlantUML syntax highlighting, live preview, and Markdown-preview rendering — no Java, no plantuml.jar, no server.",
-  "type": "module",
   "license": "MIT",
   "publisher": "knowvah",
+  "galleryBanner": {
+    "color": "#0D0D1A",
+    "theme": "dark"
+  },
+  "keywords": [
+    "plantuml",
+    "puml",
+    "uml",
+    "c4",
+    "diagram",
+    "preview",
+    "svg"
+  ],
+  "homepage": "https://github.com/knowvah/plantuml-plugins/tree/main/packages/vscode#readme",
+  "bugs": {
+    "url": "https://github.com/knowvah/plantuml-plugins/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knowvah/plantuml-plugins.git",
+    "directory": "packages/vscode"
+  },
   "engines": {
-    "vscode": "^1.125.0",
-    "node": ">=22.0.0"
+    "vscode": "^1.125.0"
   },
   "categories": [
     "Programming Languages",
@@ -20,8 +40,10 @@
   "scripts": {
     "build": "node esbuild.config.mjs",
     "dev": "node esbuild.config.mjs --watch",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "test": "vitest run",
+    "test:vscode": "node test/vscode/run.mts",
+    "package": "vsce package --no-dependencies"
   },
   "contributes": {
     "configuration": {
@@ -107,10 +129,15 @@
     "@knowvah/plantuml-markdown-it": "workspace:*"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
-    "@types/vscode": "^1.150.0",
+    "@types/vscode": "~1.125.0",
+    "@vscode/test-electron": "^4.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.2",
     "markdown-it": "^15.1.0",
+    "mocha": "^12.0.3",
+    "ovsx": "^1.5.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"

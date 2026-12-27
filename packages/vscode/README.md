@@ -1,18 +1,29 @@
-# plantuml-vscode
+# PlantUML Preview & Syntax — VS Code extension
 
-PlantUML in VS Code — syntax highlighting, a live split preview, and diagrams in
-the built-in Markdown preview. No Java, no `plantuml.jar`, no Graphviz, no
-server round-trip.
-
-Private: this extension is not published to the Marketplace.
+Syntax highlighting, a live preview, and diagrams in the built-in Markdown
+preview for [PlantUML](https://plantuml.com/). Rendering happens inside VS Code:
+no Java, no `plantuml.jar`, no Graphviz, no server.
 
 ## Features
 
 | | |
 | --- | --- |
 | `.puml` `.iuml` `.plantuml` `.pu` | Syntax highlighting and folding on `@start…`/`@end…` |
-| **PlantUML: Open Preview to the Side** | Live SVG preview that follows edits |
+| **PlantUML: Open Preview to the Side** | Live SVG preview that follows edits and draws every diagram in the file |
+| `!include` | Local files, relative to the open file, and the built-in libraries below |
 | Markdown preview | ` ```plantuml ` fences render as diagrams |
+
+Open a PlantUML file and click the preview button in the editor title bar, or
+run **PlantUML: Open Preview to the Side** from the Command Palette.
+
+### Built-in libraries
+
+These work offline in the preview, for example `!include <C4/C4_Context>`:
+`C4`, `archimate`, `cloudinsight`, `cloudogu` and `bootstrap`.
+
+Other PlantUML standard libraries, such as `awslib14` and `tupadr3`, are not
+included, and neither are includes from a URL. The preview shows an error that
+names the include.
 
 ## Settings
 
@@ -27,36 +38,25 @@ engines.
 Both are read **per render**, so changing one takes effect on the next preview
 without reloading the window.
 
-## The editor cannot hang
+## Large or broken diagrams
 
-Rendering runs in a worker thread with a timeout. A pathological diagram is
-killed with `worker.terminate()` and reported as a timeout in the preview; the
-editor stays responsive throughout. A synchronous render on the extension host
-could not be interrupted — which is the whole reason for the thread.
-
-A failed render always produces a visible error panel. A blank preview would be
-indistinguishable from a broken extension, so it is treated as a defect and
-tested against directly.
+Rendering runs in the background, so a slow diagram never freezes the editor. It
+is stopped after `plantuml.preview.renderTimeoutSeconds`. If a diagram cannot be
+drawn, the preview shows the error.
 
 ## Markdown preview limitations
 
-VS Code's Markdown preview gives extensions no asynchronous hook and runs no
-extension JavaScript, so fences there render **synchronously**. Two consequences:
+VS Code's Markdown preview does not let an extension load files while it renders:
 
 - A fence with several `@startuml` blocks shows the first and appends a note
   saying how many were skipped.
 - `!include` does not resolve, and surfaces as an error panel naming the
   include rather than as a wrong diagram.
 
-The `.puml` preview and the static-site plugins have neither limitation.
-
-## Develop
-
-```bash
-pnpm --filter plantuml-vscode build   # dist/extension.js + dist/render-worker.js
-pnpm --filter plantuml-vscode test
-```
+The `.puml` preview has neither limitation.
 
 ## License
 
-[MIT](LICENSE) © 2026 Scott Seely
+[MIT](https://github.com/knowvah/plantuml-plugins/blob/main/packages/vscode/LICENSE)
+© 2026 Scott Seely. The extension includes components under their own licenses,
+listed in `THIRD_PARTY_NOTICES.txt` in the installed extension.

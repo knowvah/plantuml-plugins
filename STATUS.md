@@ -78,7 +78,8 @@ file-type claim.
    and client-side rendering. The real fix is a `deterministicMeasurer` flag
    upstream. Tests here assert structure, never pixels.
 5. **Publishing.** The engine is on npm, so nothing outside this repo blocks
-   publishing the adapters and plugins; none is published yet.
+   publishing the adapters and plugins. The VS Code extension has a publish
+   workflow; the npm packages and the JetBrains plugin do not yet.
 
 ## Picking this up on another machine
 

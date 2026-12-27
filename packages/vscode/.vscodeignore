@@ -1,0 +1,20 @@
+# Source & tooling — the extension ships only the bundled dist/ output.
+src/**
+scripts/**
+test/**
+node_modules/**
+.vscode/**
+.vscode-test/**
+tsconfig*.json
+esbuild.config.mjs
+**/*.map
+.gitignore
+
+# Session / tooling artifacts — never ship these to the Marketplace.
+.agent-notes/**
+.serena/**
+.mcp.json
+.claude/**
+.idea/**
+**/.DS_Store
+**/*.vsix
