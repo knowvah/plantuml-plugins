@@ -8,8 +8,8 @@ build time (inline SVG, zero client JS) or client-side. No Java, no server, no
 A pnpm workspace. The framework-agnostic render logic lives in one place; each
 generator gets a thin adapter package, and app frameworks get a component.
 
-> **Nothing here is published** — not to npm, the VS Code Marketplace, or the
-> JetBrains Marketplace. The engine itself, `@knowvah/plantuml-engine`, and its
+> **Not on npm or the JetBrains Marketplace.** The VS Code extension is set up to
+> publish to the VS Code Marketplace and Open VSX; see [Releasing](#releasing). The engine itself, `@knowvah/plantuml-engine`, and its
 > stdlib packages install from npm.
 
 | Package | Target | Status |
@@ -118,8 +118,9 @@ cd packages/jetbrains && ./gradlew buildPlugin
 
 ## Releasing
 
-Nothing is published in v1 — no npm, no Marketplace. The engine is on npm now,
-so nothing outside this repo blocks a release. CI runs build, typecheck, test
+The VS Code extension is published by hand; see
+[CONTRIBUTING.md](CONTRIBUTING.md#releasing-the-vs-code-extension). The npm
+packages and the JetBrains plugin have no release process yet. CI runs build, typecheck, test
 and a production dependency audit on every pull request.
 
 ## License

@@ -15,6 +15,8 @@ import type { ThemeName } from '@knowvah/plantuml-core';
 export interface RenderRequest {
   source: string;
   theme?: ThemeName;
+  /** The folder relative `!include`s resolve against. Unset for unsaved files. */
+  basePath?: string;
 }
 
 /** What the worker posts back. */

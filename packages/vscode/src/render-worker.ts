@@ -9,18 +9,20 @@
  * Bundled to `dist/render-worker.js` by esbuild.
  */
 import { parentPort } from 'node:worker_threads';
-import { renderDiagram } from '@knowvah/plantuml-core/browser';
+import { renderPlantUmlHtml } from '@knowvah/plantuml-core';
 import type { RenderRequest, RenderResponse } from './render-service.js';
 
 /**
- * The sync renderer is used rather than the async build-time one: this thread
- * exists to be killable, and `renderDiagram` never throws — it returns
- * error-panel HTML for a bad diagram, which is exactly what the preview shows.
+ * The async build-time renderer, because it resolves `!include` and draws every
+ * `@startuml` block. It never rejects with the default `onError`: a bad diagram
+ * comes back as error-panel HTML, which is exactly what the preview shows. Its
+ * own `timeout` stays unset, since the host terminates this thread instead.
  */
-parentPort?.on('message', (req: RenderRequest) => {
-  const response: RenderResponse = {
-    ok: true,
-    svg: renderDiagram(req.source, { theme: req.theme ?? 'default' }),
-  };
+parentPort?.on('message', async (req: RenderRequest) => {
+  const svg = await renderPlantUmlHtml(req.source, {
+    theme: req.theme ?? 'default',
+    basePath: req.basePath,
+  });
+  const response: RenderResponse = { ok: true, svg };
   parentPort?.postMessage(response);
 });
