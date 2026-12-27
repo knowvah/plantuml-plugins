@@ -1,0 +1,43 @@
+{
+  "name": "@knowvah/plantuml-markdown-cli",
+  "version": "0.1.0",
+  "description": "CLI that renders PlantUML fences in Markdown files to committed SVG images, so the diagrams show on GitHub. Powered by the pure-TypeScript @knowvah/plantuml-engine.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "markdown",
+    "github",
+    "cli",
+    "plantuml",
+    "uml",
+    "svg"
+  ],
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "bin": {
+    "plantuml-md": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@knowvah/plantuml-core": "workspace:*",
+    "markdown-it": "^15.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsdown": "^0.23.10",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

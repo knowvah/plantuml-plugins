@@ -1,0 +1,12 @@
+#!/bin/sh
+# Refresh the SVGs for PlantUML fences in staged Markdown and add them to the
+# commit. Enable once per clone: git config core.hooksPath .githooks
+
+git diff --cached --quiet --diff-filter=ACMR -- '*.md' && exit 0
+
+cli=packages/markdown-cli/dist/cli.js
+if [ ! -f "$cli" ]; then
+  echo "pre-commit: $cli is missing. Run: pnpm install && pnpm -r build" >&2
+  exit 1
+fi
+exec node "$cli" --staged

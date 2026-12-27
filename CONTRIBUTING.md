@@ -36,6 +36,25 @@ pnpm --filter plantuml-jetbrains run bundle
 A Gradle task fails the build on a SHA-256 mismatch, so a stale bundle is loud,
 not silent.
 
+## Diagrams in this repo's Markdown
+
+GitHub does not render PlantUML, so each `plantuml` fence here is shown as an
+SVG in an `images/` folder beside its Markdown file. Edit the fence, then run:
+
+```bash
+pnpm diagrams
+```
+
+Or have a pre-commit hook do it for the files you commit. Turn it on once per
+clone; like everything else here, it needs `pnpm -r build` first:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+See [the CLI's README](packages/markdown-cli/README.md) for when it blocks a
+commit.
+
 ## CI and Dependabot
 
 `.github/workflows/ci.yml` runs the same commands as above, plus

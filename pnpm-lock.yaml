@@ -138,6 +138,31 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
 
+  packages/markdown-cli:
+    dependencies:
+      '@knowvah/plantuml-core':
+        specifier: workspace:*
+        version: link:../core
+      markdown-it:
+        specifier: ^15.1.0
+        version: 15.1.0
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
+      tsdown:
+        specifier: ^0.23.10
+        version: 0.23.10(typescript@7.1.2)
+      typescript:
+        specifier: ^7.1.2
+        version: 7.1.2
+      vite:
+        specifier: ^8.4.4
+        version: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2))
+
   packages/markdown-it:
     dependencies:
       '@knowvah/plantuml-core':
