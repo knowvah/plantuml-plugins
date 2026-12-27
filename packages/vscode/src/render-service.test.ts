@@ -49,8 +49,12 @@ describe('failures never reject and never hang (criterion 3)', () => {
   });
 
   it('stays responsive: a later render succeeds after a timeout', async () => {
-    const s = service(150);
+    // Only the hung render gets the short limit. Starting a worker can take
+    // longer than that on a busy machine.
+    let ms = 150;
+    const s = service(() => ms);
     await s.render({ source: 'HANG' });
+    ms = 10_000;
     await expect(s.render({ source: 'ok' })).resolves.toMatchObject({ ok: true });
   });
 
