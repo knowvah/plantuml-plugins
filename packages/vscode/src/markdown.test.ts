@@ -1,7 +1,10 @@
 /**
  * Drives a real markdown-it instance, the way VS Code's Markdown preview does.
  */
-import MarkdownIt from 'markdown-it';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import { describe, expect, it } from 'vitest';
 import { extendMarkdownIt } from './markdown.js';
 
@@ -9,7 +12,7 @@ const GOOD = '@startuml\nA -> B\n@enduml';
 const fence = (info: string, body = GOOD) => '```' + info + '\n' + body + '\n```\n';
 
 function render(info: string, body = GOOD, theme = () => 'default'): string {
-  return extendMarkdownIt(new MarkdownIt(), theme).render(fence(info, body));
+  return extendMarkdownIt(new MarkdownIt(), { theme }).render(fence(info, body));
 }
 
 describe('markdown preview rendering (criterion 4)', () => {
@@ -52,25 +55,89 @@ describe('errors are visible (criterion 5)', () => {
     expect(out).not.toContain('<svg');
   });
 
-  it('names an unresolvable include instead of showing a wrong diagram', () => {
-    const out = render('plantuml', '@startuml\n!include <C4/C4_Context.puml>\n@enduml');
-    expect(out).toContain('C4/C4_Context.puml');
+  it('names an include it cannot find instead of showing a wrong diagram', () => {
+    const out = render('plantuml', '@startuml\n!include <awslib14/AWSCommon>\n@enduml');
+    expect(out).toContain('!include &lt;awslib14/AWSCommon&gt; is not in the built-in libraries: archimate, bootstrap, C4, cloudinsight, cloudogu.');
     expect(out).not.toContain('Welcome to PlantUML!');
   });
 });
 
-describe('multi-block fences note what was skipped (D8)', () => {
-  it('renders the first block and says how many were skipped', () => {
-    const out = render('plantuml', '@startuml\nA -> B\n@enduml\n@startuml\nC -> D\n@enduml');
+describe('includes', () => {
+  it('draws a library include', () => {
+    const out = render('plantuml', '@startuml\n!include <C4/C4_Context>\nPerson(p, "Pat")\n@enduml');
+    expect(out).toContain('Pat');
+    expect(out).toContain('person');
+    expect(out).not.toContain('plantuml-diagram-error');
+  });
+
+  it('reads a local include from the folder of the previewed document', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'plantuml-md-'));
+    writeFileSync(join(folder, 'shared.iuml'), 'Included -> Bob\n');
+    const env = { currentDocument: { scheme: 'file', fsPath: join(folder, 'doc.md') } };
+    const md = extendMarkdownIt(new MarkdownIt());
+    const out = md.render(fence('plantuml', '@startuml\n!include shared.iuml\n@enduml'), env);
+    rmSync(folder, { recursive: true });
+    expect(out).toContain('Included');
     expect(out).toContain('<svg');
-    expect(out).toContain('1 more was skipped');
+  });
+});
+
+describe('with jebbs.plantuml installed', () => {
+  /** What that extension does: it retypes fences in the last step of parsing. */
+  const jebbs = (md: MarkdownItInstance) => {
+    md.renderer.rules.plantuml = () => '<img alt="jebbs">';
+    md.core.ruler.push('plantuml', (state) => {
+      for (const token of state.tokens) {
+        if (token.type === 'fence' && token.info === 'plantuml') token.type = 'plantuml';
+      }
+    });
+    return md;
+  };
+
+  it.each([
+    ['before', () => extendMarkdownIt(jebbs(new MarkdownIt()))],
+    ['after', () => jebbs(extendMarkdownIt(new MarkdownIt()))],
+  ])('draws the fence when it loaded %s ours', (_order, create) => {
+    const out = create().render(fence('plantuml'));
+    expect(out).toContain('<svg');
+    expect(out).not.toContain('jebbs');
+  });
+
+  it('leaves the fence to it when turned off', () => {
+    const md = extendMarkdownIt(jebbs(new MarkdownIt()), { enabled: () => false });
+    expect(md.render(fence('plantuml'))).toBe('<img alt="jebbs">');
+  });
+});
+
+describe('when turned off', () => {
+  it('shows the fence as code, and draws it once turned on again', () => {
+    let enabled = false;
+    const md = extendMarkdownIt(new MarkdownIt(), { enabled: () => enabled });
+    expect(md.render(fence('plantuml'))).toBe(new MarkdownIt().render(fence('plantuml')));
+    enabled = true;
+    expect(md.render(fence('plantuml'))).toContain('<svg');
+  });
+});
+
+describe('fences with several diagrams', () => {
+  it('draws each one', () => {
+    const out = render('plantuml', '@startuml\nAnn -> Ben\n@enduml\n@startuml\nCat -> Dan\n@enduml');
+    expect(out.match(/<svg/g)).toHaveLength(2);
+    expect(out).toContain('Dan');
+    expect(out).not.toContain('skipped');
+  });
+
+  it('draws the good ones beside the error for a bad one', () => {
+    const out = render('plantuml', '@startuml\nclazz Foo {\n@enduml\n@startuml\nCat -> Dan\n@enduml');
+    expect(out.match(/plantuml-diagram-error/g)).toHaveLength(1);
+    expect(out.match(/<svg/g)).toHaveLength(1);
   });
 });
 
 describe('live theme resolution', () => {
   it('reads the theme resolver per render, not once at install', () => {
     let theme = 'default';
-    const md = extendMarkdownIt(new MarkdownIt(), () => theme);
+    const md = extendMarkdownIt(new MarkdownIt(), { theme: () => theme });
     const light = md.render(fence('plantuml'));
     theme = 'dark';
     const dark = md.render(fence('plantuml'));

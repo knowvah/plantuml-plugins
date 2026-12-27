@@ -5,6 +5,8 @@
 First release.
 
 - Syntax highlighting for `.puml`, `.iuml`, `.plantuml` and `.pu` files.
-- Live preview beside the editor, with `!include` of local files and of the C4,
-  ArchiMate, Cloudinsight, Cloudogu and Bootstrap libraries.
-- `plantuml` fences drawn in the built-in Markdown preview.
+- Live preview beside the editor.
+- `plantuml` blocks drawn in the built-in Markdown preview, also when another
+  PlantUML extension is installed.
+- `!include` of local files and of the C4, ArchiMate, Cloudinsight, Cloudogu and
+  Bootstrap libraries, in both previews.

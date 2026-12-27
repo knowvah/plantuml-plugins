@@ -71,6 +71,13 @@ export function configuredTheme(): ThemeName {
     .get<ThemeName>('theme', 'default');
 }
 
+/** Whether ` ```plantuml ` fences are drawn in the Markdown preview. */
+export function markdownEnabled(): boolean {
+  return vscode.workspace
+    .getConfiguration('plantuml.markdownPreview')
+    .get<boolean>('enabled', true);
+}
+
 export function configuredTimeoutMs(): number {
   const seconds = vscode.workspace
     .getConfiguration('plantuml.preview')

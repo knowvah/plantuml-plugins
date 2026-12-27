@@ -136,6 +136,31 @@ describe('renderDiagram — includes (criterion 4)', () => {
   });
 });
 
+describe('renderDiagram — includes from a lookup', () => {
+  const lookup = (files: Record<string, string>) => ({
+    get: (path: string) => files[path],
+    has: (path: string) => path in files,
+    getPumlResource: (name: string) => (name === 'lib/thing' ? 'A -> B : from a bundle' : undefined),
+  });
+
+  it('asks for nested includes as it meets them', () => {
+    const includeStore = lookup({ 'a.puml': '!include sub/b.puml', 'sub/b.puml': 'A -> B : nested' });
+    const out = renderDiagram('@startuml\n!include a.puml\n@enduml', { includeStore });
+    expect(svgTexts(out)).toEqual(expect.arrayContaining(['nested']));
+  });
+
+  it('asks for a bundle by its name', () => {
+    const out = renderDiagram('@startuml\n!include <lib/thing>\n@enduml', { includeStore: lookup({}) });
+    expect(svgTexts(out)).toEqual(expect.arrayContaining(['from a bundle']));
+  });
+
+  it('returns an error panel when the lookup has no such file', () => {
+    const out = renderDiagram('@startuml\n!include no.puml\n@enduml', { includeStore: lookup({}) });
+    expect(out).toContain('plantuml-diagram-error');
+    expect(out).not.toContain('<svg');
+  });
+});
+
 describe('renderDiagram — multi-block (criterion 5, D8)', () => {
   it('renders the first block', () => {
     expect(svgTexts(renderDiagram(TWO_BLOCKS))).toEqual(

@@ -11,13 +11,17 @@ name: Publish VS Code Extension
 #     `vsce publish --azure-credential` uses it. REQUIRES the `knowvah` publisher
 #     to be owned by an Entra ORG tenant (the OIDC/service-principal flow does
 #     not work for a personally-owned publisher — microsoft/vscode-vsce#1023).
-#   - Open VSX: a plain access token (OVSX_PAT) — unaffected by the PAT retirement.
+#   - Open VSX: trusted publishing, also through OIDC. It needs the extension to
+#     exist, so the first release uses an access token (OVSX_PAT).
 #
 # Setup (on the `vscode-marketplace` environment; steps in CONTRIBUTING.md):
-#   - Entra app registration with a FEDERATED CREDENTIAL trusting this repo's
-#     `vscode-marketplace` environment; its service principal added as a member
-#     of the `knowvah` Marketplace publisher.
-#   - Secrets/vars: AZURE_CLIENT_ID, AZURE_TENANT_ID (the app), OVSX_PAT.
+#   - Azure managed identity with a FEDERATED CREDENTIAL trusting this repo's
+#     `vscode-marketplace` environment; the identity added as a member of the
+#     `knowvah` Marketplace publisher.
+#   - Secrets/vars: AZURE_CLIENT_ID, AZURE_TENANT_ID (the identity), and
+#     OVSX_PAT for the first release only.
+#   - After it: a trusted publisher on open-vsx.org for this workflow file and
+#     environment. DO NOT rename either, or publishing there breaks.
 #
 # plantuml-vscode is versioned by hand: this publishes the `version` in
 # packages/vscode/package.json. Start it with Run workflow, on `main`.
@@ -28,7 +32,7 @@ concurrency: publish-vscode-${{ github.ref }}
 
 permissions:
   contents: read
-  id-token: write # OIDC → Entra token for the Marketplace (no stored PAT)
+  id-token: write # OIDC → Entra token for the Marketplace, and Open VSX
 
 jobs:
   publish:
@@ -93,13 +97,11 @@ jobs:
       - name: Publish to Open VSX
         working-directory: packages/vscode
         env:
+          # Only for the first release. Once the secret is deleted this is empty,
+          # and ovsx signs in with the workflow's OIDC token instead.
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           set -uo pipefail
-          # ovsx won't auto-create the namespace. Create it once; tolerate the
-          # already-exists case on later runs.
-          pnpm exec ovsx create-namespace knowvah || \
-            echo "create-namespace non-zero (already exists?) — continuing to publish"
           # Idempotent publish, same as the Marketplace step above.
           out="$(pnpm exec ovsx publish "${{ steps.pack.outputs.vsix }}" 2>&1)" && rc=0 || rc=$?
           echo "$out"
