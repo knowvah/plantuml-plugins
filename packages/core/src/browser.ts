@@ -20,6 +20,15 @@ import {
   type ThemeName,
 } from './shared.js';
 
+/** Finds an included file when the diagram asks for it. Must answer at once. */
+export interface IncludeLookup {
+  /** The text at `path`, or `undefined` when there is none. */
+  get(path: string): string | undefined;
+  has(path: string): boolean;
+  /** The text of a `<bundle/thing>` include, given without its brackets. */
+  getPumlResource?(name: string): string | undefined;
+}
+
 export interface BrowserRenderOptions {
   theme?: ThemeName;
   wrapperClass?: string;
@@ -29,8 +38,10 @@ export interface BrowserRenderOptions {
    * An include in the diagram itself is keyed exactly as written. A relative
    * include inside an included file is keyed from the diagram's folder:
    * `b.puml` named in `lib/a.puml` is `lib/b.puml`.
+   *
+   * Pass an {@link IncludeLookup} instead when the paths are not known up front.
    */
-  includeStore?: Record<string, string>;
+  includeStore?: Record<string, string> | IncludeLookup;
 }
 
 /** Matches an include directive and captures its target, one per line. */
@@ -46,8 +57,10 @@ const START_RE = /^[ \t]*@start\w+/gim;
  */
 function includeProblem(
   source: string,
-  store: Record<string, string> | undefined,
+  store: Record<string, string> | IncludeLookup | undefined,
 ): string | undefined {
+  // A lookup only learns what is needed during the render.
+  if (isLookup(store)) return undefined;
   for (const [, target] of source.matchAll(INCLUDE_RE)) {
     if (store === undefined) {
       return `!include ${target} cannot be resolved: client-side rendering is synchronous and cannot fetch. Pass includeStore, or render this diagram at build time.`;
@@ -59,8 +72,15 @@ function includeProblem(
   return undefined;
 }
 
+function isLookup(
+  store: Record<string, string> | IncludeLookup | undefined,
+): store is IncludeLookup {
+  return typeof store?.get === 'function';
+}
+
 /** Adapt a plain record to the engine's synchronous include-store shape. */
-function asIncludeStore(store: Record<string, string>) {
+function asIncludeStore(store: Record<string, string> | IncludeLookup): IncludeLookup {
+  if (isLookup(store)) return store;
   return {
     get: (path: string): string | undefined => store[path],
     has: (path: string): boolean => path in store,

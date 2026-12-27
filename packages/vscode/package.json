@@ -65,6 +65,11 @@
           ],
           "default": "default",
           "markdownDescription": "Theme applied to rendered diagrams. A per-fence `theme=…` option overrides this in Markdown previews."
+        },
+        "plantuml.markdownPreview.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Draw `plantuml` code blocks in the Markdown preview, even if another PlantUML extension is installed. Turn this off to leave them to that extension."
         }
       }
     },
@@ -126,7 +131,9 @@
   },
   "dependencies": {
     "@knowvah/plantuml-core": "workspace:*",
-    "@knowvah/plantuml-markdown-it": "workspace:*"
+    "@knowvah/plantuml-engine": "^0.7.0",
+    "@knowvah/plantuml-markdown-it": "workspace:*",
+    "@knowvah/plantuml-stdlib": "^0.7.0"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

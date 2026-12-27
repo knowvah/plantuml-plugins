@@ -10,19 +10,24 @@
  */
 import { parentPort } from 'node:worker_threads';
 import { renderPlantUmlHtml } from '@knowvah/plantuml-core';
+import { renderSource } from './render-source.js';
 import type { RenderRequest, RenderResponse } from './render-service.js';
 
 /**
- * The async build-time renderer, because it resolves `!include` and draws every
- * `@startuml` block. It never rejects with the default `onError`: a bad diagram
- * comes back as error-panel HTML, which is exactly what the preview shows. Its
- * own `timeout` stays unset, since the host terminates this thread instead.
+ * The async renderer comes first, since it alone can load the ELK layout engine.
+ * It gives up on the whole file at the first problem. `renderSource` then draws
+ * the diagrams that are fine, and explains the others in terms of the editor.
  */
+async function render({ source, theme = 'default', basePath }: RenderRequest): Promise<string> {
+  try {
+    return await renderPlantUmlHtml(source, { theme, basePath, onError: 'throw' });
+  } catch {
+    return renderSource(source, { theme, basePath });
+  }
+}
+
+// The host's own time limit applies, so none is set here.
 parentPort?.on('message', async (req: RenderRequest) => {
-  const svg = await renderPlantUmlHtml(req.source, {
-    theme: req.theme ?? 'default',
-    basePath: req.basePath,
-  });
-  const response: RenderResponse = { ok: true, svg };
+  const response: RenderResponse = { ok: true, svg: await render(req) };
   parentPort?.postMessage(response);
 });

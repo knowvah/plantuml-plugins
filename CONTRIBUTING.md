@@ -86,7 +86,7 @@ a path outside this repo: it breaks CI, Dependabot and fresh clones at once.
    skips a registry that already has this version, so it is safe to run again.
 
 The workflow signs in to the Marketplace through the `vscode-marketplace`
-environment, with no stored token. See
+environment, with no stored token. Open VSX does too after the first release. See
 [First-time publishing setup](#first-time-publishing-setup).
 
 To support only newer VS Code versions, raise `engines.vscode` and
@@ -95,9 +95,10 @@ often based on an older VS Code.
 
 ### First-time publishing setup
 
-A maintainer does this once. It reuses the Entra app that publishes `dot-vscode`,
-which is already a member of the `knowvah` Marketplace publisher. You need the
-`az` and `gh` CLIs, rights to edit that app, and admin on this repo.
+A maintainer does this once. It reuses the Azure managed identity that publishes
+`dot-vscode`, named `dot-plugins`, which is already a member of the `knowvah`
+Marketplace publisher. You need the `az` and `gh` CLIs, rights to edit that
+identity, and admin on this repo.
 
 **1. Create the environment**, limited to `main`:
 
@@ -111,35 +112,30 @@ gh api -X POST \
 ```
 
 **2. Let the workflow sign in to Azure.** Sign in to the tenant that holds the
-app, then find the app that trusts `dot-plugins`:
+identity, and add a credential for this repo to it:
 
 ```bash
 az login --tenant <tenant-id>
-for id in $(az ad app list --all --query '[].appId' -o tsv); do
-  az ad app federated-credential list --id "$id" --query '[].subject' -o tsv |
-    grep -q dot-plugins && echo "$id"
-done
+az identity federated-credential create \
+  --identity-name dot-plugins --resource-group vs-code-extensions \
+  --name github-vscode-auth-plantuml-plugins \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject 'repo:knowvah@285210225/plantuml-plugins@1327884084:environment:vscode-marketplace' \
+  --audiences api://AzureADTokenExchange
 ```
 
-Add a credential for this repo to that app:
-
-```bash
-az ad app federated-credential create --id <app-id> --parameters '{
-  "name": "plantuml-plugins-vscode-marketplace",
-  "issuer": "https://token.actions.githubusercontent.com",
-  "subject": "repo:knowvah@285210225/plantuml-plugins@1327884084:environment:vscode-marketplace",
-  "audiences": ["api://AzureADTokenExchange"]
-}'
-```
+It is a managed identity, not an app registration, so `az ad app list` does not
+show it.
 
 The numbers in the subject are GitHub's IDs for the owner and the repo. It must
 match exactly. To check the part before `:environment:`, run
 `gh api repos/knowvah/plantuml-plugins/actions/oidc/customization/sub`.
 
-**3. Get an Open VSX token.** Sign in to [open-vsx.org](https://open-vsx.org)
-with an account that can publish to the `knowvah` namespace, and create a token
-under Settings → Access Tokens. It is shown only once. The one `dot-plugins` uses
-cannot be read back from GitHub, so create another unless you saved it.
+**3. Get an Open VSX token for the first release.** Open VSX can trust the
+workflow without a token, but only for an extension that already exists. Sign in
+to [open-vsx.org](https://open-vsx.org) with an account that owns the `knowvah`
+namespace, and create a token under Settings → Access Tokens. It is shown only
+once. Step 6 removes it.
 
 **4. Add the secrets.** Each command asks for the value:
 
@@ -149,7 +145,12 @@ gh secret set AZURE_TENANT_ID --repo knowvah/plantuml-plugins --env vscode-marke
 gh secret set OVSX_PAT --repo knowvah/plantuml-plugins --env vscode-marketplace
 ```
 
-`AZURE_CLIENT_ID` is the app ID from step 2, and `AZURE_TENANT_ID` the tenant.
+Look up the first two values with:
+
+```bash
+az identity show --name dot-plugins --resource-group vs-code-extensions \
+  --query '{AZURE_CLIENT_ID:clientId, AZURE_TENANT_ID:tenantId}'
+```
 
 **5. Make the repo public**, or the listing's homepage, issues and license links
 are dead for users. This exposes the whole Git history, pull requests and
@@ -160,9 +161,31 @@ gh repo edit knowvah/plantuml-plugins --visibility public \
   --accept-visibility-change-consequences
 ```
 
+**6. After the first release, replace the Open VSX token** with a trusted
+publisher. On open-vsx.org, under Settings → Trusted Publishers, pick the
+`knowvah` namespace and the `plantuml-vscode` extension, then GitHub Actions:
+
+| Field | Value |
+| --- | --- |
+| Organization or User name | `knowvah` |
+| Repository name | `plantuml-plugins` |
+| Workflow filename | `publish-vscode.yml` |
+| Environment name | `vscode-marketplace` |
+
+Delete the token on open-vsx.org, and its secret here. The workflow uses the
+token for as long as the secret exists:
+
+```bash
+gh secret delete OVSX_PAT --repo knowvah/plantuml-plugins --env vscode-marketplace
+```
+
+Do this once the repo is public. For a private one, Open VSX asks for a one-time
+code on the next publish; see its
+[trusted publishing guide](https://github.com/eclipse/openvsx/wiki/Trusted-Publishing).
+
 ## Conventional Commits are required
 
-Every commit (and every squash-PR title) must follow
+Every commit must follow
 [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
@@ -189,7 +212,9 @@ packages for unrelated reasons should be two commits.
 - `feature/<short-description>`, `fix/<…>`, `chore/<…>`, `docs/<…>` — kebab-case.
 - Prefer PRs under 400 changed lines, excluding generated files and vendored
   assets.
-- Feature and fix branches squash-merge.
+- Pull requests merge with a merge commit; squash and rebase merging are off.
+  Every commit reaches `main`, so tidy up fixup commits first.
+- Commits must be signed (`git commit -S`), or GitHub blocks the merge.
 
 ## License
 

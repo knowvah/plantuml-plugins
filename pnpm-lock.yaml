@@ -258,9 +258,15 @@ importers:
       '@knowvah/plantuml-core':
         specifier: workspace:*
         version: link:../core
+      '@knowvah/plantuml-engine':
+        specifier: ^0.7.0
+        version: 0.7.0
       '@knowvah/plantuml-markdown-it':
         specifier: workspace:*
         version: link:../markdown-it
+      '@knowvah/plantuml-stdlib':
+        specifier: ^0.7.0
+        version: 0.7.0(@knowvah/plantuml-engine@0.7.0)
     devDependencies:
       '@types/mocha':
         specifier: ^10.0.10

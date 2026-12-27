@@ -10,15 +10,15 @@ no Java, no `plantuml.jar`, no Graphviz, no server.
 | --- | --- |
 | `.puml` `.iuml` `.plantuml` `.pu` | Syntax highlighting and folding on `@start…`/`@end…` |
 | **PlantUML: Open Preview to the Side** | Live SVG preview that follows edits and draws every diagram in the file |
-| `!include` | Local files, relative to the open file, and the built-in libraries below |
-| Markdown preview | ` ```plantuml ` fences render as diagrams |
+| `!include` | Local files, relative to the document, and the built-in libraries below |
+| Markdown preview | ` ```plantuml ` blocks render as diagrams, with `!include` |
 
 Open a PlantUML file and click the preview button in the editor title bar, or
 run **PlantUML: Open Preview to the Side** from the Command Palette.
 
 ### Built-in libraries
 
-These work offline in the preview, for example `!include <C4/C4_Context>`:
+These work offline in both previews, for example `!include <C4/C4_Context>`:
 `C4`, `archimate`, `cloudinsight`, `cloudogu` and `bootstrap`.
 
 Other PlantUML standard libraries, such as `awslib14` and `tupadr3`, are not
@@ -31,29 +31,28 @@ names the include.
 | --- | --- | --- |
 | `plantuml.preview.renderTimeoutSeconds` | `60` | Abort a diagram that will not terminate |
 | `plantuml.preview.theme` | `default` | `default`, `dark`, `sketchy`, `monochrome` |
+| `plantuml.markdownPreview.enabled` | `true` | Draw `plantuml` blocks in the Markdown preview |
 
 There is no engine setting — PlantUML has no analogue to Graphviz's layout
 engines.
 
-Both are read **per render**, so changing one takes effect on the next preview
-without reloading the window.
+A changed setting takes effect on the next render, without reloading the window.
+
+## With another PlantUML extension
+
+This extension draws the `plantuml` blocks in the Markdown preview even if
+another one, such as `jebbs.plantuml`, is installed. To leave them to that
+extension, turn off `plantuml.markdownPreview.enabled`.
 
 ## Large or broken diagrams
 
-Rendering runs in the background, so a slow diagram never freezes the editor. It
-is stopped after `plantuml.preview.renderTimeoutSeconds`. If a diagram cannot be
-drawn, the preview shows the error.
+The `.puml` preview renders in the background, so a slow diagram never freezes
+the editor. It is stopped after `plantuml.preview.renderTimeoutSeconds`. If a
+diagram cannot be drawn, the preview shows the error.
 
-## Markdown preview limitations
-
-VS Code's Markdown preview does not let an extension load files while it renders:
-
-- A fence with several `@startuml` blocks shows the first and appends a note
-  saying how many were skipped.
-- `!include` does not resolve, and surfaces as an error panel naming the
-  include rather than as a wrong diagram.
-
-The `.puml` preview has neither limitation.
+The Markdown preview draws diagrams as VS Code asks for them, without that time
+limit. Put a very large diagram in its own `.puml` file. After changing an
+included file, edit or refresh the Markdown preview to see it.
 
 ## License
 

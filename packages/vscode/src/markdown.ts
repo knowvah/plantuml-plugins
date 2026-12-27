@@ -4,52 +4,79 @@
  * ` ```plantuml ` fenced code blocks render as diagrams in VS Code's built-in
  * Markdown preview.
  *
+ * VS Code wants the HTML at once and runs no script of ours in the page, so
+ * diagrams are drawn right here, with their includes read as they are needed.
+ *
  * No `vscode` dependency, so it is unit-testable with a plain markdown-it
  * instance; `extension.ts` returns `{ extendMarkdownIt }` from `activate()`.
  */
+import { dirname } from 'node:path';
 import type { MarkdownIt } from 'markdown-it';
-import { plantumlMarkdown, type ClientEmitter } from '@knowvah/plantuml-markdown-it';
-import { renderDiagram } from '@knowvah/plantuml-core/browser';
+import {
+  DEFAULT_ALIASES,
+  DEFAULT_RENDER_LANGUAGE,
+  parseFenceInfo,
+  type ThemeName,
+} from '@knowvah/plantuml-core';
+import { plantumlMarkdown } from '@knowvah/plantuml-markdown-it';
+import { renderSource } from './render-source.js';
+
+/** Read on every render, so that a changed setting needs no window reload. */
+export interface MarkdownSettings {
+  theme(): string;
+  /** Whether to draw fences at all, or leave them to another extension. */
+  enabled(): boolean;
+}
+
+const DEFAULTS: MarkdownSettings = { theme: () => 'default', enabled: () => true };
+const LANGUAGES = [DEFAULT_RENDER_LANGUAGE, ...DEFAULT_ALIASES];
+/** Our own token type. Other PlantUML extensions look for `fence`. */
+const CLAIMED = 'knowvah_plantuml';
+
+/** The part of VS Code's render environment used here. */
+interface PreviewEnv {
+  currentDocument?: { scheme: string; fsPath: string };
+}
+
+function folderOf(env: unknown): string | undefined {
+  const document = (env as PreviewEnv | undefined)?.currentDocument;
+  return document?.scheme === 'file' ? dirname(document.fsPath) : undefined;
+}
 
 /**
- * Render every fence synchronously, through core's sync path.
- *
- * The Markdown preview gives an extension no asynchronous hook — `extendMarkdownIt`
- * hands over a markdown-it instance and nothing else — so the usual
- * preload-then-render split has nowhere to put its async half. It also runs no
- * client JavaScript, so a `<plantuml-diagram>` element could never hydrate (and
- * the preview's sanitizer would strip it anyway).
- *
- * The tradeoff is D8's: sync rendering shows the first `@startuml` block of a
- * multi-block fence and appends a note naming how many were skipped. `!include`
- * does not resolve here for the same reason — sync cannot fetch — and surfaces
- * as an error panel naming the include rather than as a wrong diagram.
+ * Hide our fences from other PlantUML extensions. `jebbs.plantuml` takes them
+ * in the last step of parsing, whichever extension loaded first, so this runs
+ * right after the fences are found.
  */
-const renderInline: ClientEmitter = (source, theme, cfg) =>
-  renderDiagram(source, { theme, wrapperClass: cfg.wrapperClass });
+function claimFences(md: MarkdownIt, enabled: () => boolean): void {
+  md.core.ruler.after('block', CLAIMED, (state) => {
+    if (!enabled()) return;
+    for (const token of state.tokens) {
+      if (token.type === 'fence' && LANGUAGES.includes(parseFenceInfo(token.info).lang)) {
+        token.type = CLAIMED;
+      }
+    }
+  });
+  md.renderer.rules[CLAIMED] = (...args) => md.renderer.rules.fence!(...args);
+}
 
-/**
- * VS Code's `extendMarkdownIt` contribution: install the PlantUML fence
- * renderer.
- *
- * VS Code caches the preview's markdown-it instance and rebuilds it only on
- * window reload, so this is called once. The theme is therefore passed as a
- * *resolver* the fence rule calls per render rather than a captured value, so a
- * changed `plantuml.preview.theme` is observed on the next preview render with
- * no reload. The default keeps the function usable in plain unit tests.
- */
+/** VS Code's `extendMarkdownIt` contribution. It calls this once per window. */
 export function extendMarkdownIt(
   md: MarkdownIt,
-  resolveTheme: () => string = () => 'default',
+  settings: Partial<MarkdownSettings> = {},
 ): MarkdownIt {
-  return md.use(plantumlMarkdown, {
-    // Every fence goes through the emitter: client mode is what "render
-    // synchronously, right now" means in this host.
+  const { theme: configuredTheme, enabled } = { ...DEFAULTS, ...settings };
+  const original = md.renderer.rules.fence!;
+  md.use(plantumlMarkdown, {
+    // Client mode means "ask the emitter now", without a preload step.
     mode: 'client',
-    emitClient: (source, theme, cfg) => {
-      const live = resolveTheme();
-      const effective = theme === 'default' && live !== 'default' ? live : theme;
-      return renderInline(source, effective as typeof theme, cfg);
+    emitClient: (source, fenceTheme, { wrapperClass }, env) => {
+      const theme = fenceTheme === 'default' ? (configuredTheme() as ThemeName) : fenceTheme;
+      return renderSource(source, { theme, wrapperClass, basePath: folderOf(env) });
     },
   });
+  const ours = md.renderer.rules.fence!;
+  md.renderer.rules.fence = (...args) => (enabled() ? ours : original)(...args);
+  claimFences(md, enabled);
+  return md;
 }

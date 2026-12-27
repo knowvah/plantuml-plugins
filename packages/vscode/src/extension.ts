@@ -13,6 +13,7 @@ import {
   PreviewManager,
   configuredTheme,
   configuredTimeoutMs,
+  markdownEnabled,
 } from './preview-manager.js';
 import { PlantUmlRenderService } from './render-service.js';
 
@@ -49,10 +50,18 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
         void previews.refresh(event.document);
       }
     }),
+
+    // The Markdown preview only renders again when its text changes or it is told to.
+    vscode.workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration('plantuml')) {
+        void vscode.commands.executeCommand('markdown.preview.refresh');
+      }
+    }),
   );
 
   return {
-    extendMarkdownIt: (md: MarkdownIt) => extendMarkdownIt(md, configuredTheme),
+    extendMarkdownIt: (md: MarkdownIt) =>
+      extendMarkdownIt(md, { theme: configuredTheme, enabled: markdownEnabled }),
   };
 }
 
