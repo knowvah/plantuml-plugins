@@ -19,9 +19,53 @@ generator gets a thin adapter package, and app frameworks get a component.
 | [`@knowvah/eleventy-plugin-plantuml`](packages/eleventy) | Eleventy (markdown-it) | ✅ |
 | [`@knowvah/vitepress-plugin-plantuml`](packages/vitepress) | VitePress (markdown-it) | ✅ |
 | [`@knowvah/docusaurus-plugin-plantuml`](packages/docusaurus) | Docusaurus (MDX/remark) | ✅ |
+| [`@knowvah/plantuml-markdown-cli`](packages/markdown-cli) | Markdown on GitHub (writes SVG files) | ✅ |
 | [`@knowvah/plantuml-react`](packages/react) | React apps (`<PlantUmlDiagram>`) | ✅ |
 | [`plantuml-vscode`](packages/vscode) | VS Code editor | ✅ |
 | [`plantuml-jetbrains`](packages/jetbrains) | IntelliJ IDEA & other JetBrains IDEs | ✅ |
+
+How the packages depend on each other. The adapters drawn through
+`plantuml-markdown-it` or `plantuml-react` also import `plantuml-core` directly.
+
+<!-- plantuml:begin -->
+![Package dependencies](images/README.1.svg)
+
+<details>
+<summary>Diagram source</summary>
+
+```plantuml
+@startuml
+title Package dependencies
+left to right direction
+
+component "eleventy-plugin-plantuml" as eleventy
+component "vitepress-plugin-plantuml" as vitepress
+component "plantuml-vscode" as vscode
+component "docusaurus-plugin-plantuml" as docusaurus
+component "plantuml-markdown-it" as mdit
+component "plantuml-react" as react
+component "plantuml-markdown-cli" as cli
+component "plantuml-jetbrains" as jetbrains
+component "plantuml-core" as core
+component "plantuml-engine" as engine
+component "plantuml-stdlib" as stdlib
+
+eleventy --> mdit : fence rule
+vitepress --> mdit : fence rule
+vscode --> mdit : fence rule
+docusaurus --> react : client component
+mdit --> core : renders with
+react --> core : renders with
+cli --> core : renders with
+jetbrains --> core : bundles
+core --> engine : PlantUML to SVG
+core --> stdlib : resolves !include
+@enduml
+```
+
+</details>
+
+<!-- plantuml:end -->
 
 The four build-time hosts and React were checked end to end against one C4
 fixture — `!include <C4/C4_Context.puml>` — and each produced the diagram, with
@@ -59,6 +103,7 @@ pnpm install
 pnpm -r build      # build every package — do this first
 pnpm -r test       # test every package
 pnpm -r typecheck
+pnpm diagrams      # refresh the SVGs shown in this repo's Markdown
 ```
 
 Build before typecheck/test: the adapter packages resolve
