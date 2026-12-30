@@ -56,6 +56,7 @@ export interface PlantUmlOptions {
   mode?: RenderMode;
   /**
    * Theme applied to fences that do not specify one. Default `"default"`.
+   * A diagram's own `!theme`, `skinparam` and `<style>` lines win over it.
    * Per-fence override: ```` ```plantuml theme=dark ````.
    */
   theme?: ThemeName;
@@ -266,6 +267,21 @@ export function isEmptySvg(svg: string): boolean {
   );
 }
 
+/** All that can follow the root group's start tag when nothing but the page background is drawn. */
+const BLANK_BODY_RE = /^(?:<rect x="0" y="0"[^>]*\/>)?<\/g><\/svg>\s*$/;
+
+/**
+ * True when nothing is drawn, except perhaps the page background.
+ *
+ * Since engine 0.8.0 a theme adds lines to the block, so an empty block under a
+ * theme is an empty diagram and not the {@link isWelcomeSvg} placeholder.
+ */
+export function isBlankSvg(svg: string): boolean {
+  const group = svg.indexOf('<g');
+  const bodyStart = group === -1 ? -1 : svg.indexOf('>', group);
+  return bodyStart !== -1 && BLANK_BODY_RE.test(svg.slice(bodyStart + 1));
+}
+
 /** Why this SVG is not a usable diagram, or `undefined` when it is. */
 export function svgProblem(svg: string): string | undefined {
   // Order matters. PlantUML draws its error report beneath the Welcome banner,
@@ -281,6 +297,7 @@ export function svgProblem(svg: string): string | undefined {
   const noDiagram = noDiagramText(svg);
   if (noDiagram !== undefined) return `PlantUML found no diagram: ${noDiagram}`;
   if (isEmptySvg(svg)) return 'no output — likely a syntax error in the diagram.';
+  if (isBlankSvg(svg)) return 'the diagram is empty.';
   if (isWelcomeSvg(svg)) {
     return 'the engine returned the PlantUML welcome placeholder instead of a diagram.';
   }

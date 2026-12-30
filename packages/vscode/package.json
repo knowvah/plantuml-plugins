@@ -131,9 +131,9 @@
   },
   "dependencies": {
     "@knowvah/plantuml-core": "workspace:*",
-    "@knowvah/plantuml-engine": "^0.7.0",
+    "@knowvah/plantuml-engine": "^0.14.0",
     "@knowvah/plantuml-markdown-it": "workspace:*",
-    "@knowvah/plantuml-stdlib": "^0.7.0"
+    "@knowvah/plantuml-stdlib": "^0.14.0"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
