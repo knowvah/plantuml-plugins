@@ -53,6 +53,8 @@ space-separated in the info-string:
 | `build` | Render to inline SVG at build time |
 | `no-render` | Leave the fence as syntax-highlighted source |
 
+A diagram's own `!theme`, `skinparam` and `<style>` lines win over the theme.
+
 There is no `engine=` option — PlantUML has no analogue to Graphviz's layout
 engines.
 
