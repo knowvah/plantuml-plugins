@@ -1,24 +1,37 @@
 # Project status
 
 Where this repo stands, what is verified, and what to pick up next. Written at
-the end of the monorepo bootstrap (2026-08-08).
+the end of the monorepo bootstrap (2026-08-08), and updated for version 0.2.0 of
+the VS Code extension (2026-12-30).
+
+## Next
+
+The epic is [#21](https://github.com/knowvah/plantuml-plugins/issues/21): bring
+the editor features of the DOT plugins to PlantUML.
+
+| | |
+| --- | --- |
+| Done | VS Code: error marks and an explorer for large diagrams, in version 0.2.0. The plan and its decisions are in [plans/vscode-explorer](plans/vscode-explorer/README.md) |
+| [#24](https://github.com/knowvah/plantuml-plugins/issues/24) | Publish 0.2.0, see [CONTRIBUTING.md](CONTRIBUTING.md#releasing-the-vs-code-extension) |
+| [#25](https://github.com/knowvah/plantuml-plugins/issues/25) | The JetBrains plugin: the same explorer, and rendering that can be stopped |
+| [#26](https://github.com/knowvah/plantuml-plugins/issues/26) | Completion, outline, navigation, hover and colors, in both editors |
 
 ## State: complete and green
 
-Eight packages, all implemented and gated. Last verified 2026-08-08 on
-Node v25.2.1, pnpm 10.34.5, Java 21 (Temurin 21.0.1), IntelliJ IDEA 2026.2
-(build 262).
+Nine packages, all implemented and gated. Last verified 2026-12-30 on
+Node v25.2.1 and pnpm 10.34.5.
 
 ```bash
-pnpm install                     # needs the sibling engine — see CONTRIBUTING.md
+pnpm install
 pnpm -r build                    # exit 0
-pnpm -r test                     # exit 0 — 273 tests across 8 packages
+pnpm -r test                     # exit 0 — 537 tests across 9 packages
 pnpm -r typecheck                # exit 0
+pnpm --filter plantuml-vscode test:vscode   # exit 0 — in a real VS Code, oldest and latest
 cd packages/jetbrains
-./gradlew test buildPlugin       # exit 0 — 64 Kotlin tests, 11.4 MB artifact
+./gradlew test buildPlugin       # exit 0
 ```
 
-Run all four before pushing. CI runs everything but the Gradle build.
+Run them all before pushing. CI runs everything but the Gradle build.
 
 ## Verified end to end
 
@@ -88,7 +101,7 @@ Two things are machine-local and not in git:
 | What | Why | Fix |
 | --- | --- | --- |
 | `packages/jetbrains/local.properties` | points the Gradle build at an installed IDE | [packages/jetbrains/README.md](packages/jetbrains/README.md#build-against-an-installed-ide) — without it the build downloads a ~1.2 GB platform |
-| `plans/` and `.agent-notes/` | gitignored session artifacts | Not required to build or test; the durable content is this file |
+| `.agent-notes/` | gitignored session notes | Not required to build or test; the durable content is this file and `plans/` |
 
 Regenerate the two committed artifacts after changing core, or the Gradle build
 will fail on their hash sidecars:

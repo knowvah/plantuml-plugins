@@ -68,6 +68,8 @@ async function launch(version: string, extension: string, scripts: string): Prom
         '--disable-extensions',
         '--disable-workspace-trust',
         `--remote-debugging-port=${port}`,
+        // CI has no GPU. Chromium's software WebGL, which the explorer needs there, is off without this flag.
+        ...(process.platform === 'linux' ? ['--enable-unsafe-swiftshader'] : []),
       ],
     });
   } finally {

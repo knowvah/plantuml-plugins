@@ -204,6 +204,38 @@ describe('the explorer', () => {
     assert.doesNotMatch(text + JSON.stringify(messages), /secretb/i);
   });
 
+  it('zooms, focuses on one part, and shows the details of a component', async () => {
+    const chain = Array.from({ length: 60 }, (_, i) => `[part${i}] --> [part${i + 1}]`);
+    await explore('tools.puml', uml(...chain));
+    await nextResult();
+    /** The drawing, once it differs from `before` and nothing is being worked out. */
+    const drawing = (before = '') => inWebview<string>('a new drawing', `
+      const isBusy = page.querySelector('#stage [role="application"]').style.cursor !== '';
+      const drawn = page.querySelector('#stage canvas[data-layer="exact"]').toDataURL();
+      return !isBusy && drawn !== '${before}' ? drawn : undefined;`);
+    const press = (label: string) => inWebview(`the button ${label}`, `
+      const button = page.querySelector('#stage [aria-label^="${label}"]');
+      button?.click();
+      return button ? true : undefined;`);
+    const whole = await drawing();
+    await press('Zoom in');
+    const near = await drawing(whole);
+    await press('Focus');
+    await drawing(near);
+    await inWebview('the search box', `
+      page.querySelector('#stage button').click();
+      const input = page.querySelector('#stage input');
+      input.value = 'part42';
+      input.dispatchEvent(new InputEvent('input'));
+      return true;`);
+    await inWebview('the match', `
+      const row = page.querySelector('[role="option"]');
+      row?.click();
+      return row ? true : undefined;`);
+    const details = await inWebview<string>('its details', `return page.querySelector('dl')?.textContent;`);
+    assert.match(details, /component/);
+  });
+
   const TYPES: [string, string, Summary][] = [
     ['sequence', uml('Ann -> Bob : hello'), { status: 'ready', nodes: 2, edges: 1 }],
     ['class', uml('class Ann', 'class Bob', 'Ann --> Bob'), { status: 'ready', nodes: 2, edges: 1 }],
