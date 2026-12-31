@@ -50,6 +50,57 @@ describe('the .puml preview', () => {
   });
 });
 
+describe('error marks', () => {
+  const SOURCE = '@startuml\nA -> B\n  not valid (\n@enduml\n';
+  const WAIT_MS = 10_000;
+
+  /** The marks of `uri`, once there are `count` of them. */
+  async function marksOf(uri: vscode.Uri, count: number): Promise<vscode.Diagnostic[]> {
+    const deadline = Date.now() + WAIT_MS;
+    for (;;) {
+      const marks = vscode.languages.getDiagnostics(uri);
+      if (marks.length === count) return marks;
+      assert.ok(Date.now() < deadline, `Expected ${count} marks, got ${JSON.stringify(marks)}`);
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
+  async function openWrongFile(name: string): Promise<vscode.TextEditor> {
+    const path = join(FOLDER, name);
+    writeFileSync(path, SOURCE);
+    return vscode.window.showTextDocument(vscode.Uri.file(path));
+  }
+
+  it('appear on the wrong line, and go away when it is fixed', async () => {
+    const editor = await openWrongFile('wrong.puml');
+    const { uri } = editor.document;
+    const [mark] = await marksOf(uri, 1);
+    assert.deepEqual(mark.range, new vscode.Range(2, 2, 2, 13));
+    assert.equal(mark.message, 'Syntax Error?');
+    assert.equal(mark.source, 'plantuml');
+    assert.equal(mark.severity, vscode.DiagnosticSeverity.Error);
+    await editor.edit((edit) => edit.replace(mark.range, 'B -> C'));
+    await marksOf(uri, 0);
+  });
+
+  it('go away when turned off, and come back when turned on', async () => {
+    const { uri } = (await openWrongFile('setting.puml')).document;
+    await marksOf(uri, 1);
+    const settings = vscode.workspace.getConfiguration('plantuml.validate');
+    await settings.update('enabled', false, vscode.ConfigurationTarget.Global);
+    await marksOf(uri, 0);
+    await settings.update('enabled', undefined, vscode.ConfigurationTarget.Global);
+    await marksOf(uri, 1);
+  });
+
+  it('go away when the file is no longer PlantUML', async () => {
+    const { document } = await openWrongFile('language.puml');
+    await marksOf(document.uri, 1);
+    await vscode.languages.setTextDocumentLanguage(document, 'plaintext');
+    await marksOf(document.uri, 0);
+  });
+});
+
 describe('the Markdown preview', () => {
   it('draws plantuml fences', async () => {
     const source = `${FENCE}plantuml\n@startuml\nDave -> Erin\n@enduml\n${FENCE}\n`;

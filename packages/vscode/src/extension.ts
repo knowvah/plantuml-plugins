@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: MIT
 /**
- * Extension entry point. Wires three things together:
+ * Extension entry point. Wires these together:
  *
  *  - the `.puml` live preview (a webview fed by a terminable worker thread),
+ *  - the error marks in the editor, from a worker thread of their own,
  *  - the Markdown-preview fence renderer (via `extendMarkdownIt`),
  *  - configuration, read per render so changes need no window reload.
  */
 import * as vscode from 'vscode';
 import type { MarkdownIt } from 'markdown-it';
+import { CheckService } from './check-service.js';
+import { Diagnostics, LANGUAGE_ID, VALIDATION_SETTING } from './diagnostics.js';
 import { extendMarkdownIt } from './markdown.js';
 import {
   PreviewManager,
@@ -17,11 +20,31 @@ import {
 } from './preview-manager.js';
 import { PlantUmlRenderService } from './render-service.js';
 
-const LANGUAGE_ID = 'plantuml';
+const LOG_NAME = 'PlantUML Explorer';
 
 /** What VS Code reads off the activate() result to extend the Markdown preview. */
 export interface PlantUmlExtensionApi {
   extendMarkdownIt(md: MarkdownIt): MarkdownIt;
+}
+
+function registerDiagnostics(context: vscode.ExtensionContext, workerPath: string): void {
+  const { workspace } = vscode;
+  const log = vscode.window.createOutputChannel(LOG_NAME, { log: true });
+  const checker = new CheckService(workerPath);
+  const diagnostics = new Diagnostics(checker, log);
+  context.subscriptions.push(
+    log,
+    checker,
+    diagnostics,
+    workspace.onDidOpenTextDocument((document) => diagnostics.opened(document)),
+    workspace.onDidCloseTextDocument((document) => diagnostics.closed(document)),
+    workspace.onDidChangeTextDocument(({ document }) => diagnostics.changed(document)),
+    workspace.onDidChangeConfiguration((event) => {
+      if (event.affectsConfiguration(VALIDATION_SETTING)) diagnostics.settingChanged();
+    }),
+  );
+  // Those that were open before this extension started.
+  workspace.textDocuments.forEach((document) => diagnostics.opened(document));
 }
 
 export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi {
@@ -36,6 +59,8 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
   const renderer = new PlantUmlRenderService(workerPath, configuredTimeoutMs);
   const previews = new PreviewManager(renderer);
 
+  registerDiagnostics(context, workerPath);
+
   context.subscriptions.push(
     { dispose: () => renderer.disposeAll() },
     { dispose: () => previews.dispose() },
@@ -47,13 +72,14 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
 
     vscode.workspace.onDidChangeTextDocument((event) => {
       if (event.document.languageId === LANGUAGE_ID) {
-        void previews.refresh(event.document);
+        previews.changed(event.document);
       }
     }),
 
-    // The Markdown preview only renders again when its text changes or it is told to.
+    // The previews only render again when their text changes or they are told to.
     vscode.workspace.onDidChangeConfiguration((event) => {
       if (event.affectsConfiguration('plantuml')) {
+        previews.refreshAll();
         void vscode.commands.executeCommand('markdown.preview.refresh');
       }
     }),

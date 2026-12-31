@@ -3,7 +3,7 @@
 // result, reports a failure, throws, or loops forever, so the service's
 // success / failure / worker-error / timeout+terminate paths are exercised
 // deterministically and fast.
-import { parentPort } from 'node:worker_threads';
+import { parentPort, threadId } from 'node:worker_threads';
 
 parentPort.on('message', (req) => {
   if (req.source === 'HANG') {
@@ -17,6 +17,11 @@ parentPort.on('message', (req) => {
   }
   if (req.source === 'FAIL') {
     parentPort.postMessage({ ok: false, message: 'bad diagram' });
+    return;
+  }
+  if (req.kind === 'check') {
+    const message = `${req.source} in ${req.basePath}`;
+    parentPort.postMessage({ ok: true, problems: [{ line: threadId, message }] });
     return;
   }
   parentPort.postMessage({

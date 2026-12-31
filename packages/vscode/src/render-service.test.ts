@@ -5,13 +5,16 @@
  * assert nothing about the part that can actually hang the editor.
  */
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { Worker } from 'node:worker_threads';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlantUmlRenderService } from './render-service.js';
 
 const WORKER = fileURLToPath(new URL('./fixtures/echo-worker.mjs', import.meta.url));
 
 const service = (timeout?: number | (() => number)) =>
   new PlantUmlRenderService(WORKER, timeout);
+
+afterEach(() => void vi.restoreAllMocks());
 
 describe('successful renders', () => {
   it('resolves with the svg the worker posts back', async () => {
@@ -73,6 +76,36 @@ describe('failures never reject and never hang (criterion 3)', () => {
   });
 });
 
+describe('ending a request', () => {
+  it('ends the thread and answers at once', async () => {
+    const terminate = vi.spyOn(Worker.prototype, 'terminate');
+    const controller = new AbortController();
+    const answer = service().render({ source: 'HANG' }, controller.signal);
+    controller.abort();
+    await expect(answer).resolves.toEqual({ ok: false, message: 'The request was ended.' });
+    expect(terminate).toHaveBeenCalled();
+    // Settles only once the thread is gone.
+    await expect(terminate.mock.results[0].value).resolves.toEqual(expect.any(Number));
+  });
+
+  it('does not start a thread for a request that was already ended', async () => {
+    const post = vi.spyOn(Worker.prototype, 'postMessage');
+    const answer = await service().render({ source: 'a' }, AbortSignal.abort());
+    expect(answer.ok).toBe(false);
+    expect(post).not.toHaveBeenCalled();
+  });
+
+  it('leaves other requests alone', async () => {
+    const s = service();
+    const controller = new AbortController();
+    const ended = s.render({ source: 'HANG' }, controller.signal);
+    const other = s.render({ source: 'a' });
+    controller.abort();
+    expect((await ended).ok).toBe(false);
+    expect((await other).ok).toBe(true);
+  });
+});
+
 describe('timeout configuration', () => {
   it('reads a getter at each render, so a setting change needs no reload', async () => {
     let ms = 150;
@@ -86,6 +119,13 @@ describe('timeout configuration', () => {
 });
 
 describe('disposeAll', () => {
+  it('answers what is in flight', async () => {
+    const s = service();
+    const answer = s.render({ source: 'HANG' });
+    s.disposeAll();
+    await expect(answer).resolves.toEqual({ ok: false, message: 'The request was ended.' });
+  });
+
   it('is safe with no active workers', () => {
     expect(() => service().disposeAll()).not.toThrow();
   });

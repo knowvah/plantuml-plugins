@@ -263,6 +263,9 @@ importers:
       '@knowvah/plantuml-engine':
         specifier: ^0.14.0
         version: 0.14.0
+      '@knowvah/plantuml-grammar':
+        specifier: ^1.0.3
+        version: 1.0.3
       '@knowvah/plantuml-markdown-it':
         specifier: workspace:*
         version: link:../markdown-it
@@ -685,6 +688,9 @@ packages:
   '@knowvah/plantuml-engine@0.14.0':
     resolution: {integrity: sha512-JmRXvC2wmLbTCUSELyE1DC6IszF7IOyl7PiZtxNOkJyciChGx2lI2yyOPcuWOSTOAMzqXbIl26QhaLUfY73ivQ==}
     engines: {node: '>=26'}
+
+  '@knowvah/plantuml-grammar@1.0.3':
+    resolution: {integrity: sha512-N6/vwk0pnh8Ts1pOIH1Gc0cvhYXvtBeC1VL3hE5p0l4jUs1YwltITWIsgR/iufFvswMPPf6ty39N5G348vApgw==}
 
   '@knowvah/plantuml-stdlib-aws@0.14.0':
     resolution: {integrity: sha512-Q0AN0YJvH1DFvLWwA4PNsWTnCxQiy852/fOPnqmyJ6xTC9v1svKcfjDLHwQCjCm+okisUHqxZbY0EFQbORAaAg==}
@@ -2954,6 +2960,8 @@ snapshots:
       pako: 3.0.3
     transitivePeerDependencies:
       - canvas
+
+  '@knowvah/plantuml-grammar@1.0.3': {}
 
   '@knowvah/plantuml-stdlib-aws@0.14.0(@knowvah/plantuml-engine@0.14.0)':
     dependencies:

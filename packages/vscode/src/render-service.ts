@@ -9,20 +9,15 @@
  * against a fixture worker.
  */
 import { Worker } from 'node:worker_threads';
-import type { ThemeName } from '@knowvah/plantuml-core';
-
-/** What the host posts to the worker. */
-export interface RenderRequest {
-  source: string;
-  theme?: ThemeName;
-  /** The folder relative `!include`s resolve against. Unset for unsaved files. */
-  basePath?: string;
-}
-
-/** What the worker posts back. */
-export type RenderResponse =
-  | { ok: true; svg: string }
-  | { ok: false; message: string };
+import {
+  ENDED,
+  ask,
+  type AskOptions,
+  type Failure,
+  type RenderRequest,
+  type RenderResponse,
+  type WorkerRequest,
+} from './worker-request.js';
 
 export class PlantUmlRenderService {
   private readonly active = new Set<Worker>();
@@ -40,34 +35,25 @@ export class PlantUmlRenderService {
   /**
    * Render a request. Never rejects, and never hangs longer than the configured
    * timeout — a preview with nothing in it is the one outcome this must not
-   * produce.
+   * produce. When `signal` aborts, the thread ends and the answer is a failure
+   * that is not worth showing.
    */
-  render(req: RenderRequest): Promise<RenderResponse> {
+  render(req: RenderRequest, signal?: AbortSignal): Promise<RenderResponse> {
+    return this.askOnce<RenderResponse>(
+      { kind: 'render', ...req },
+      { timeoutMs: this.timeoutMs(), signal },
+    );
+  }
+
+  /** Has a new thread answer `request`, and ends the thread. */
+  private async askOnce<T>(request: WorkerRequest, options: AskOptions): Promise<T | Failure> {
+    if (options.signal?.aborted) return ENDED;
     const worker = new Worker(this.workerPath);
     this.active.add(worker);
-    const timeoutMs = this.timeoutMs();
-
-    return new Promise<RenderResponse>((resolve) => {
-      let settled = false;
-      const finish = (result: RenderResponse): void => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(timer);
-        this.terminate(worker);
-        resolve(result);
-      };
-      const timer = setTimeout(
-        () =>
-          finish({
-            ok: false,
-            message: `Rendering exceeded the ${timeoutMs} ms timeout and was aborted.`,
-          }),
-        timeoutMs,
-      );
-      worker.once('message', (r: RenderResponse) => finish(r));
-      worker.once('error', (e: Error) => finish({ ok: false, message: e.message }));
-      worker.postMessage(req);
-    });
+    const answer = await ask<T>(worker, request, options);
+    this.active.delete(worker);
+    void worker.terminate();
+    return answer;
   }
 
   private timeoutMs(): number {
@@ -77,11 +63,5 @@ export class PlantUmlRenderService {
   /** Terminate any in-flight workers. Call on extension deactivate. */
   disposeAll(): void {
     for (const worker of this.active) void worker.terminate();
-    this.active.clear();
-  }
-
-  private terminate(worker: Worker): void {
-    this.active.delete(worker);
-    void worker.terminate();
   }
 }

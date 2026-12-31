@@ -41,6 +41,18 @@ sniffing** rather than passing engine output straight through:
 Any of these SVGs reaching a reader's page is a **defect**, and the tests
 assert against it directly, using engine output captured verbatim.
 
+## A diagram as a graph
+
+`renderDiagramXdot`, in `@knowvah/plantuml-core/browser`, gives the first diagram
+of a source as xdot, one result per page: DOT text with positions and drawing
+steps, for a graph viewer. Each result is one of these:
+
+| `kind` | Meaning |
+| --- | --- |
+| `graph` | The xdot, with the number of nodes and edges |
+| `unsupported` | This diagram is not drawn as a graph, such as Gantt or JSON |
+| `error` | The message, the line in your source if known, and a `reason`: `source`, `include`, or `internal` for a fault of the engine |
+
 ## Fence syntax
 
 Language `plantuml`, aliases `puml` and `uml`. Per-fence options are
