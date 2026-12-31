@@ -4,10 +4,10 @@
  * rejects some valid diagrams, so the engine has the last word. No `vscode`
  * dependency.
  */
-import { renderDiagramXdot, type DiagramXdot } from '@knowvah/plantuml-core/browser';
+import type { DiagramXdot, renderDiagramXdot } from '@knowvah/plantuml-core/browser';
 import { splitDiagrams, type Diagram } from './diagrams.js';
 import { grammarAccepts } from './grammar.js';
-import { Includes } from './includes.js';
+import { xdotPages } from './xdot.js';
 
 /** `line` counts from 0 in the file. */
 export interface Problem {
@@ -18,13 +18,11 @@ export interface Problem {
 /** Who judges a diagram. Tests replace them. */
 export interface Judges {
   accepts: (block: string) => boolean;
-  draw: typeof renderDiagramXdot;
+  draw?: typeof renderDiagramXdot;
 }
 
-const JUDGES: Judges = { accepts: grammarAccepts, draw: renderDiagramXdot };
+const JUDGES: Judges = { accepts: grammarAccepts };
 const START_LINE = /^[ \t]*@start\w/i;
-/** A start line that is repeated at once. The engine starts again at the second, and nothing is lost. */
-const ONLY_START_LINE = /^[ \t]*@start.*\s*$/i;
 /** A diagram up to its end line. What follows is not part of it. */
 const BLOCK = /^[\s\S]*?^[ \t]*@end\w+.*$/im;
 /** The grammar does not look into included files. */
@@ -49,17 +47,12 @@ function checkOne(
 ): Problem[] {
   // Text without a start line may be meant for `!include`, and need the file that includes it.
   if (!START_LINE.test(source) || isSurelyValid(source, accepts)) return [];
-  const includes = new Includes(basePath);
-  const error = draw(source, { includeStore: includes }).find(isAuthorError);
+  const error = xdotPages(source, basePath, draw).find(isAuthorError);
   if (error === undefined) return [];
-  // The engine calls some includes that are not found an error of the source.
-  const message = includes.problem() ?? error.message;
-  return [{ line: firstLine + (error.line ?? 1) - 1, message }];
+  return [{ line: firstLine + (error.line ?? 1) - 1, message: error.message }];
 }
 
 /** At most one problem per diagram, because both judges stop at the first. */
 export function check(text: string, basePath?: string, judges: Judges = JUDGES): Problem[] {
-  return splitDiagrams(text)
-    .filter(({ source }, i, all) => i === all.length - 1 || !ONLY_START_LINE.test(source))
-    .flatMap((diagram) => checkOne(diagram, basePath, judges));
+  return splitDiagrams(text).flatMap((diagram) => checkOne(diagram, basePath, judges));
 }

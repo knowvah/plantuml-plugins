@@ -69,6 +69,20 @@ describe('bundledPackages', () => {
     );
   });
 
+  it('uses the copied license for a package that leaves it out', () => {
+    addPackage('node_modules/@math.gl/core', { name: '@math.gl/core', version: '4.1.1', license: 'MIT' });
+    const [mathGl] = bundledPackages(metafile({ 'node_modules/@math.gl/core/dist/a.js': 5 }), root);
+    expect(mathGl.text).toMatch(/^MIT License\n\nCopyright \(c\) 2017 Uber/);
+    expect(mathGl.text).toContain('gl-matrix');
+  });
+
+  it('refuses another version of that package until its license is checked', () => {
+    addPackage('node_modules/@math.gl/core', { name: '@math.gl/core', version: '4.1.2', license: 'MIT' });
+    expect(() => bundledPackages(metafile({ 'node_modules/@math.gl/core/dist/a.js': 5 }), root)).toThrow(
+      '@math.gl/core 4.1.2 is bundled but has no license file',
+    );
+  });
+
   it('adds the notices for what a package has bundled itself', () => {
     addPackage('node_modules/@knowvah/dot-engine', ENGINE, 'engine text\n');
     writeFileSync(join(root, 'node_modules/@knowvah/dot-engine/THIRD-PARTY-NOTICES.md'), 'Delaunator, ISC text\n');

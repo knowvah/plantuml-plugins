@@ -11,6 +11,19 @@ const LICENSE_FILE = /^(licen[cs]e|copying)(\.(md|txt))?$/i;
 const NOTICES_FILE = /^(notice|licenses|third[-_]party[-_]notices)(\.(md|txt))?$/i;
 /** Folders of license texts for that material: the engine's themes, and the stdlib's diagram libraries. */
 const LICENSE_FOLDERS = ['licenses', 'dist/licenses'];
+/**
+ * Packages whose npm download leaves out its license file, with a copy from the project's tag for that version.
+ * Another version fails the build, so that its license is checked again. When upgrading, copy the new file.
+ */
+const COPIED_LICENSES: Record<string, { version: string; file: string }> = {
+  '@loaders.gl/core': { version: '4.5.5', file: 'loaders.gl-4.5.5.txt' },
+  '@loaders.gl/images': { version: '4.5.5', file: 'loaders.gl-4.5.5.txt' },
+  '@loaders.gl/loader-utils': { version: '4.5.5', file: 'loaders.gl-4.5.5.txt' },
+  '@loaders.gl/worker-utils': { version: '4.5.5', file: 'loaders.gl-4.5.5.txt' },
+  '@math.gl/core': { version: '4.1.1', file: 'math.gl-4.1.1.txt' },
+  '@math.gl/types': { version: '4.1.1', file: 'math.gl-4.1.1.txt' },
+  '@math.gl/web-mercator': { version: '4.1.1', file: 'math.gl-4.1.1.txt' },
+};
 const SEPARATOR = '='.repeat(80);
 
 /** The part of esbuild's metafile used here. */
@@ -51,9 +64,11 @@ function sourceOf({ repository }: Manifest): string | undefined {
   return url?.replace(/^git\+/, '').replace(/\.git$/, '');
 }
 
-function findLicense(folder: string): string | undefined {
+function findLicense(folder: string, { name, version }: { name: string; version: string }): string | undefined {
   const own = readdirSync(folder).find((entry) => LICENSE_FILE.test(entry));
-  return own && join(folder, own);
+  if (own) return join(folder, own);
+  const copied = COPIED_LICENSES[name];
+  return copied?.version === version ? join(import.meta.dirname, 'licenses', copied.file) : undefined;
 }
 
 /** The license and notice files that cover what the package carries from others. */
@@ -74,7 +89,7 @@ function describePackage(folder: string, manifest: Manifest & { name: string }):
   if (!license || !ALLOWED_LICENSES.includes(license)) {
     throw new Error(`${id} is bundled under an unexpected license: ${license ?? 'none'}`);
   }
-  const file = findLicense(folder);
+  const file = findLicense(folder, { name, version });
   if (!file) throw new Error(`${id} is bundled but has no license file`);
   const source = sourceOf(manifest);
   if (license === EPL && !source) {

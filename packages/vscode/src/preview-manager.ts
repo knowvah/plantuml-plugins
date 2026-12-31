@@ -23,7 +23,10 @@ export class PreviewManager {
   private readonly previews = new Map<string, Preview>();
   private readonly renders = new NewestWins();
 
-  constructor(private readonly renderer: PlantUmlRenderService) {}
+  constructor(
+    private readonly renderer: Pick<PlantUmlRenderService, 'render'>,
+    private readonly onTimeout: (file: vscode.Uri) => void,
+  ) {}
 
   /** Open (or reveal) the preview for a document, beside its editor. */
   show(document: vscode.TextDocument): void {
@@ -49,6 +52,11 @@ export class PreviewManager {
   /** Renders every open preview now, as after a changed setting. */
   refreshAll(): void {
     for (const [key, preview] of this.previews) this.startRender(key, preview);
+  }
+
+  /** The file in the active preview. */
+  activeFile(): vscode.Uri | undefined {
+    return [...this.previews.values()].find(({ panel }) => panel.active)?.document.uri;
   }
 
   dispose(): void {
@@ -86,6 +94,7 @@ export class PreviewManager {
     // The panel was closed, or newer text is being rendered.
     if (signal.aborted) return;
     panel.webview.html = previewDocument(result, panel.webview.cspSource);
+    if (!result.ok && result.timedOut) this.onTimeout(document.uri);
   }
 }
 

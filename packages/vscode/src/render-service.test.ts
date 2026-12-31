@@ -46,6 +46,7 @@ describe('failures never reject and never hang (criterion 3)', () => {
     expect(result).toEqual({
       ok: false,
       message: expect.stringContaining('timeout'),
+      timedOut: true,
     });
     // The point is that it came back at all — a hung worker would never resolve.
     expect(Date.now() - started).toBeLessThan(5000);
@@ -72,6 +73,16 @@ describe('failures never reject and never hang (criterion 3)', () => {
     await expect(service().render({ source: 'THROW' })).resolves.toMatchObject({
       ok: false,
       message: expect.stringContaining('worker exploded'),
+    });
+  });
+});
+
+describe('exports for the explorer', () => {
+  it('passes the page to the worker, and does not use the limit of the preview', async () => {
+    const answer = service(1).xdot({ source: 'a', page: 2 });
+    await expect(answer).resolves.toEqual({
+      ok: true,
+      result: { kind: 'graph', xdot: 'a, page 2', nodes: 0, edges: 0 },
     });
   });
 });

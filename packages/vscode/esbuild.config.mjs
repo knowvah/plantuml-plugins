@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Bundle the extension host and the render worker into single CJS files.
+// Bundle the extension host and the render worker into single CJS files, and
+// the explorer's page into one script.
 // `vscode` is provided by the runtime and must stay external; everything else
 // (@knowvah/plantuml-core, @knowvah/plantuml-markdown-it, and the whole
 // @knowvah/plantuml-engine engine) is inlined so the .vsix ships with no
@@ -35,7 +36,7 @@ const grammarModel = {
 const watch = process.argv.includes('--watch');
 
 /** @type {import('esbuild').BuildOptions} */
-const options = {
+const hostOptions = {
   absWorkingDir: root,
   metafile: true,
   // extension.ts → the host; render-worker.ts → the terminable render thread.
@@ -60,12 +61,43 @@ const options = {
   logOverride: { 'empty-import-meta': 'silent' },
 };
 
+/** @type {import('esbuild').BuildOptions} */
+const browserOptions = {
+  absWorkingDir: root,
+  metafile: true,
+  bundle: true,
+  format: 'iife',
+  platform: 'browser',
+  target: 'es2022',
+  outdir: 'dist',
+  minify: !watch,
+};
+
+/** The explorer's data worker. Not written to disk: the page carries it as text. */
+const worker = await esbuild.build({
+  ...browserOptions,
+  entryPoints: { 'explorer-worker': '@knowvah/dot-explorer/worker' },
+  write: false,
+  logLevel: 'warning',
+});
+
+/** @type {import('esbuild').BuildOptions} */
+const pageOptions = {
+  ...browserOptions,
+  entryPoints: { explorer: 'src/webview/main.ts' },
+  define: { WORKER_CODE: JSON.stringify(worker.outputFiles[0].text) },
+  logLevel: 'info',
+};
+
 if (watch) {
-  const ctx = await esbuild.context(options);
-  await ctx.watch();
+  for (const options of [hostOptions, pageOptions]) {
+    const ctx = await esbuild.context(options);
+    await ctx.watch();
+  }
   console.log('[plantuml-vscode] watching…');
 } else {
-  const { metafile } = await esbuild.build(options);
-  const notices = formatNotices(bundledPackages(metafile, root));
+  const built = await Promise.all([esbuild.build(hostOptions), esbuild.build(pageOptions)]);
+  const outputs = Object.assign({}, ...[...built, worker].map(({ metafile }) => metafile.outputs));
+  const notices = formatNotices(bundledPackages({ outputs }, root));
   writeFileSync(new URL('THIRD_PARTY_NOTICES.txt', import.meta.url), notices);
 }
