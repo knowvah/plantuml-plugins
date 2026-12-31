@@ -124,5 +124,5 @@ If `packages/core` changes, the JetBrains bundle is stale: rebuild it with
   line is not checked, and `examples/aws-offline.puml` gets a mark.
 - **Gates:** all pass. 537 unit tests, and 22 tests each in VS Code 1.125.0 and 1.151.1. Of 4,401 corpus files, 107 are
   marked, and the preview draws none of those. The packaged extension grew from 3.85 MB to 4.3 MB in batch 2.
-- **Not checked:** whether the CI runner can draw with WebGL. The first run of PR 2 shows it.
+- **CI:** the runner has no GPU, so the tests start VS Code with software WebGL on Linux.
 - **Left for Scott:** sign and open the three PRs, merge them in order, and run the **Publish VS Code Extension** workflow.
