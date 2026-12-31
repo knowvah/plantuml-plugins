@@ -9,7 +9,7 @@
  * needs a pre-resolved store here. Without one this module refuses the render up
  * front and names the include.
  */
-import { renderSync } from '@knowvah/plantuml-engine';
+import { renderSync, renderXdotPagesSync } from '@knowvah/plantuml-engine';
 import {
   DEFAULT_WRAPPER_CLASS,
   ensureStartDirective,
@@ -47,6 +47,12 @@ export interface BrowserRenderOptions {
 /** Matches an include directive and captures its target, one per line. */
 const INCLUDE_RE = /^[ \t]*!include(?:sub|url|_many)?[ \t]+(\S+)/gim;
 
+/** An include that cannot be resolved, and its line, counted from 1. */
+interface IncludeProblem {
+  message: string;
+  line: number;
+}
+
 /** Matches the opening directive of each diagram block. */
 const START_RE = /^[ \t]*@start\w+/gim;
 
@@ -58,16 +64,16 @@ const START_RE = /^[ \t]*@start\w+/gim;
 function includeProblem(
   source: string,
   store: Record<string, string> | IncludeLookup | undefined,
-): string | undefined {
+): IncludeProblem | undefined {
   // A lookup only learns what is needed during the render.
   if (isLookup(store)) return undefined;
-  for (const [, target] of source.matchAll(INCLUDE_RE)) {
-    if (store === undefined) {
-      return `!include ${target} cannot be resolved: client-side rendering is synchronous and cannot fetch. Pass includeStore, or render this diagram at build time.`;
-    }
-    if (!(target in store)) {
-      return `!include ${target} is not present in the supplied includeStore.`;
-    }
+  for (const { 1: target, index } of source.matchAll(INCLUDE_RE)) {
+    if (store !== undefined && target in store) continue;
+    const message =
+      store === undefined
+        ? `!include ${target} cannot be resolved: client-side rendering is synchronous and cannot fetch. Pass includeStore, or render this diagram at build time.`
+        : `!include ${target} is not present in the supplied includeStore.`;
+    return { message, line: source.slice(0, index).split('\n').length };
   }
   return undefined;
 }
@@ -85,6 +91,13 @@ function asIncludeStore(store: Record<string, string> | IncludeLookup): IncludeL
     get: (path: string): string | undefined => store[path],
     has: (path: string): boolean => path in store,
   };
+}
+
+/** The engine's option for a store, left out when there is none. */
+function storeOption(
+  store: BrowserRenderOptions['includeStore'],
+): { includeStore?: IncludeLookup } {
+  return store === undefined ? {} : { includeStore: asIncludeStore(store) };
 }
 
 /**
@@ -117,15 +130,13 @@ export function renderDiagram(
   const wrapped = ensureStartDirective(source);
 
   const badInclude = includeProblem(wrapped, opts.includeStore);
-  if (badInclude !== undefined) return errorPanelHtml(badInclude, source, cls);
+  if (badInclude !== undefined) return errorPanelHtml(badInclude.message, source, cls);
 
   let svg: string;
   try {
     svg = renderSync(wrapped, {
       theme: opts.theme ?? 'default',
-      ...(opts.includeStore === undefined
-        ? {}
-        : { includeStore: asIncludeStore(opts.includeStore) }),
+      ...storeOption(opts.includeStore),
     });
   } catch (e: unknown) {
     return errorPanelHtml(String((e as Error)?.message ?? e), source, cls);
@@ -136,4 +147,49 @@ export function renderDiagram(
 
   const blocks = [...wrapped.matchAll(START_RE)].length;
   return toInlineSvg(svg) + skippedBlocksNote(blocks, cls);
+}
+
+/** One page of a diagram as xdot, or why there is none. */
+export type DiagramXdot =
+  | { kind: 'graph'; xdot: string; nodes: number; edges: number }
+  /** A type that is not drawn as a graph. {@link renderDiagram} draws it. */
+  | { kind: 'unsupported'; diagramType: string }
+  /**
+   * `line` counts from 1 in the source as the caller passed it. `internal` is a
+   * fault of the engine, not of the diagram.
+   */
+  | {
+      kind: 'error';
+      reason: 'source' | 'include' | 'internal';
+      message: string;
+      line?: number;
+    };
+
+/**
+ * The first diagram in `source` as xdot: DOT text with positions and drawing
+ * steps. One result per page (`newpage`). Never throws.
+ */
+export function renderDiagramXdot(
+  source: string,
+  opts: Pick<BrowserRenderOptions, 'includeStore'> = {},
+): DiagramXdot[] {
+  const wrapped = ensureStartDirective(source);
+  // Wrapping puts one line above the author's first.
+  const added = wrapped === source ? 0 : 1;
+
+  const badInclude = includeProblem(wrapped, opts.includeStore);
+  if (badInclude !== undefined) {
+    const { message, line } = badInclude;
+    return [{ kind: 'error', reason: 'include', message, line: line - added }];
+  }
+  try {
+    const pages = renderXdotPagesSync(wrapped, storeOption(opts.includeStore));
+    return pages.map((page) =>
+      page.kind === 'error' && page.line !== undefined
+        ? { ...page, line: Math.max(1, page.line - added) }
+        : page,
+    );
+  } catch (e: unknown) {
+    return [{ kind: 'error', reason: 'internal', message: String((e as Error)?.message ?? e) }];
+  }
 }

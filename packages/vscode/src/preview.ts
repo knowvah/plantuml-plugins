@@ -5,7 +5,7 @@
  * this stays trivially unit-testable.
  */
 import { escapeHtml } from '@knowvah/plantuml-core';
-import type { RenderResponse } from './render-service.js';
+import type { RenderResponse } from './worker-request.js';
 
 function errorMarkup(message: string): string {
   return `<div class="error" role="alert">${escapeHtml(message)}</div>`;

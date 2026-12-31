@@ -1,68 +1,92 @@
 // SPDX-License-Identifier: MIT
 /**
  * Owns the preview webviews: one panel per source document, refreshed when that
- * document changes. This is the only module besides `extension.ts` that touches
- * the `vscode` API, so everything testable lives in `preview.ts` and
- * `render-service.ts` instead.
+ * document changes. The page itself is made in `preview.ts`, and drawn in
+ * `render-service.ts`, without the `vscode` API.
  */
-import { dirname } from 'node:path';
 import * as vscode from 'vscode';
 import type { ThemeName } from '@knowvah/plantuml-core';
+import { includeFolder } from './include-folder.js';
+import { NewestWins } from './newest-wins.js';
 import { previewDocument } from './preview.js';
 import type { PlantUmlRenderService } from './render-service.js';
 
 const VIEW_TYPE = 'plantuml.preview';
 
+/** A preview, and the document it shows. */
+interface Preview {
+  panel: vscode.WebviewPanel;
+  document: vscode.TextDocument;
+}
+
 export class PreviewManager {
-  private readonly panels = new Map<string, vscode.WebviewPanel>();
+  private readonly previews = new Map<string, Preview>();
+  private readonly renders = new NewestWins();
 
   constructor(private readonly renderer: PlantUmlRenderService) {}
 
   /** Open (or reveal) the preview for a document, beside its editor. */
   show(document: vscode.TextDocument): void {
     const key = document.uri.toString();
-    const existing = this.panels.get(key);
-    if (existing !== undefined) {
-      existing.reveal(vscode.ViewColumn.Beside, true);
-      void this.refresh(document);
-      return;
-    }
+    const existing = this.previews.get(key);
+    existing?.panel.reveal(vscode.ViewColumn.Beside, true);
+    const preview = { panel: existing?.panel ?? this.createPanel(document), document };
+    this.previews.set(key, preview);
+    this.startRender(key, preview);
+  }
 
+  /** Renders the document's preview, if one is open, once typing pauses. */
+  changed(document: vscode.TextDocument): void {
+    const key = document.uri.toString();
+    const open = this.previews.get(key);
+    if (open === undefined) return;
+    // A file that was closed and opened again has a new document.
+    const preview = { panel: open.panel, document };
+    this.previews.set(key, preview);
+    this.renders.startSoon(key, (signal) => this.render(preview, signal));
+  }
+
+  /** Renders every open preview now, as after a changed setting. */
+  refreshAll(): void {
+    for (const [key, preview] of this.previews) this.startRender(key, preview);
+  }
+
+  dispose(): void {
+    this.renders.dispose();
+    for (const { panel } of [...this.previews.values()]) panel.dispose();
+    this.previews.clear();
+  }
+
+  private createPanel(document: vscode.TextDocument): vscode.WebviewPanel {
+    const key = document.uri.toString();
     const panel = vscode.window.createWebviewPanel(
       VIEW_TYPE,
       `Preview ${document.fileName.split(/[\\/]/).pop() ?? ''}`,
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
       { enableScripts: false, retainContextWhenHidden: true },
     );
-    panel.onDidDispose(() => this.panels.delete(key));
-    this.panels.set(key, panel);
-    void this.refresh(document);
+    panel.onDidDispose(() => {
+      this.previews.delete(key);
+      this.renders.cancel(key);
+    });
+    return panel;
   }
 
-  /** Re-render the preview for a document, if one is open. */
-  async refresh(document: vscode.TextDocument): Promise<void> {
-    const panel = this.panels.get(document.uri.toString());
-    if (panel === undefined) return;
-    const result = await this.renderer.render({
+  private startRender(key: string, preview: Preview): void {
+    this.renders.start(key, (signal) => this.render(preview, signal));
+  }
+
+  private async render({ panel, document }: Preview, signal: AbortSignal): Promise<void> {
+    const request = {
       source: document.getText(),
       theme: configuredTheme(),
       basePath: includeFolder(document.uri),
-    });
-    // The panel may have been closed while the worker was running.
-    if (this.panels.has(document.uri.toString())) {
-      panel.webview.html = previewDocument(result, panel.webview.cspSource);
-    }
+    };
+    const result = await this.renderer.render(request, signal);
+    // The panel was closed, or newer text is being rendered.
+    if (signal.aborted) return;
+    panel.webview.html = previewDocument(result, panel.webview.cspSource);
   }
-
-  dispose(): void {
-    for (const panel of this.panels.values()) panel.dispose();
-    this.panels.clear();
-  }
-}
-
-/** Where a document's relative includes are read from, if it is on disk. */
-function includeFolder(uri: vscode.Uri): string | undefined {
-  return uri.scheme === 'file' ? dirname(uri.fsPath) : undefined;
 }
 
 export function configuredTheme(): ThemeName {

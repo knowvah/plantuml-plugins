@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { renderDiagram } from './browser.js';
+import { renderDiagram, renderDiagramXdot } from './browser.js';
 
 const GOOD = '@startuml\nA -> B\n@enduml';
 const SYNTAX_ERROR = '@startuml\nclazz Foo {\n@enduml';
@@ -186,5 +186,91 @@ describe('renderDiagram — multi-block (criterion 5, D8)', () => {
 
   it('adds no note for auto-wrapped bare source', () => {
     expect(renderDiagram('A -> B')).not.toContain('-note');
+  });
+});
+
+describe('renderDiagramXdot', () => {
+  const COMPONENTS = '@startuml\n[one] --> [two]\n@enduml';
+  const MISSING = '@startuml\n\n!include a.puml\nA -> B\n@enduml';
+
+  it('gives one graph with the nodes of the diagram', () => {
+    const [graph, ...rest] = renderDiagramXdot(COMPONENTS);
+    expect(rest).toEqual([]);
+    expect(graph).toMatchObject({ kind: 'graph', nodes: 2, edges: 1 });
+    const { xdot } = graph as { xdot: string };
+    expect(xdot).toContain('label="one"');
+    expect(xdot).toContain('label="two"');
+  });
+
+  it.each([
+    ['bare source', 'A -> B\nnot valid (', 2],
+    ['bare source with an error on its first line', 'not valid (\nA -> B', 1],
+    ['a block', '@startuml\nA -> B\nnot valid (\n@enduml', 3],
+    ['a block after blank lines', '\n\n@startuml\nnot valid (\n@enduml', 4],
+    ['a block with CRLF', '@startuml\r\nA -> B\r\nnot valid (\r\n@enduml', 3],
+  ])('counts the line of an error in %s as the author does', (_, source, line) => {
+    expect(renderDiagramXdot(source)).toEqual([
+      { kind: 'error', reason: 'source', message: 'Syntax Error?', line },
+    ]);
+  });
+
+  it('gives one graph per page', () => {
+    const pages = renderDiagramXdot('@startuml\nA -> B\nnewpage\nB -> C\n@enduml');
+    expect(pages.map(({ kind }) => kind)).toEqual(['graph', 'graph']);
+  });
+
+  it('names a type that is not drawn as a graph', () => {
+    expect(renderDiagramXdot('@startgantt\n[a] lasts 2 days\n@endgantt')).toEqual([
+      { kind: 'unsupported', diagramType: 'gantt' },
+    ]);
+  });
+
+  it('reports an error in such a type', () => {
+    expect(renderDiagramXdot('@startgantt\n[a] lasts 2 days\nnot valid (\n@endgantt')).toEqual([
+      { kind: 'error', reason: 'source', message: 'Syntax Error?', line: 3 },
+    ]);
+  });
+
+  it.each([
+    ['no store', {}],
+    ['a store without the file', { includeStore: { 'b.puml': 'A -> B' } }],
+  ])('refuses an include with %s, in the words of renderDiagram', (_, options) => {
+    const [result] = renderDiagramXdot(MISSING, options);
+    expect(result).toMatchObject({ kind: 'error', reason: 'include', line: 3 });
+    expect(renderDiagram(MISSING, options)).toContain((result as { message: string }).message);
+  });
+
+  it('counts the line of a refused include in bare source as the author does', () => {
+    expect(renderDiagramXdot('A -> B\n!include a.puml')).toMatchObject([
+      { kind: 'error', reason: 'include', line: 2 },
+    ]);
+  });
+
+  it('reports an include that a lookup does not find', () => {
+    const includeStore = { get: () => undefined, has: () => false };
+    expect(renderDiagramXdot(MISSING, { includeStore })).toMatchObject([
+      { kind: 'error', reason: 'include', line: 3 },
+    ]);
+  });
+
+  it('draws what the store holds', () => {
+    const includeStore = { 'a.puml': 'A -> C' };
+    expect(renderDiagramXdot(MISSING, { includeStore })).toMatchObject([{ kind: 'graph', nodes: 3 }]);
+  });
+
+  it('reports a lookup that throws, and does not throw itself', () => {
+    const fail = (): never => {
+      throw new Error('disk on fire');
+    };
+    const [result] = renderDiagramXdot(MISSING, { includeStore: { get: fail, has: fail } });
+    expect(result.kind).toBe('error');
+  });
+
+  it.each(['!!!! @@@ ####', '@start', '@startuml'])('gives an error for %j', (source) => {
+    expect(renderDiagramXdot(source)).toMatchObject([{ kind: 'error', reason: 'source', line: 1 }]);
+  });
+
+  it('gives an empty graph for an empty source', () => {
+    expect(renderDiagramXdot('')).toMatchObject([{ kind: 'graph', nodes: 0, edges: 0 }]);
   });
 });

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 /**
- * Worker-thread entry: render one PlantUML source and post back the result.
+ * Worker-thread entry: answers one request at a time, by its `kind`.
  *
  * Runs on a separate thread so a non-terminating diagram can be killed by the
  * host via `worker.terminate()` (D9). A synchronous render loop on the main
@@ -10,8 +10,14 @@
  */
 import { parentPort } from 'node:worker_threads';
 import { renderPlantUmlHtml } from '@knowvah/plantuml-core';
+import { check } from './check.js';
 import { renderSource } from './render-source.js';
-import type { RenderRequest, RenderResponse } from './render-service.js';
+import type {
+  CheckResponse,
+  RenderRequest,
+  RenderResponse,
+  WorkerRequest,
+} from './worker-request.js';
 
 /**
  * The async renderer comes first, since it alone can load the ELK layout engine.
@@ -27,7 +33,15 @@ async function render({ source, theme = 'default', basePath }: RenderRequest): P
 }
 
 // The host's own time limit applies, so none is set here.
-parentPort?.on('message', async (req: RenderRequest) => {
-  const response: RenderResponse = { ok: true, svg: await render(req) };
-  parentPort?.postMessage(response);
+async function answer(request: WorkerRequest): Promise<RenderResponse | CheckResponse> {
+  switch (request.kind) {
+    case 'render':
+      return { ok: true, svg: await render(request) };
+    case 'check':
+      return { ok: true, problems: check(request.source, request.basePath) };
+  }
+}
+
+parentPort?.on('message', async (request: WorkerRequest) => {
+  parentPort?.postMessage(await answer(request));
 });

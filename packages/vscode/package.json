@@ -66,6 +66,11 @@
           "default": "default",
           "markdownDescription": "Theme applied to rendered diagrams. A per-fence `theme=…` option overrides this in Markdown previews."
         },
+        "plantuml.validate.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Mark syntax errors in PlantUML files while you type. The PlantUML in Markdown files is not checked."
+        },
         "plantuml.markdownPreview.enabled": {
           "type": "boolean",
           "default": true,
@@ -132,6 +137,7 @@
   "dependencies": {
     "@knowvah/plantuml-core": "workspace:*",
     "@knowvah/plantuml-engine": "^0.14.0",
+    "@knowvah/plantuml-grammar": "^1.0.3",
     "@knowvah/plantuml-markdown-it": "workspace:*",
     "@knowvah/plantuml-stdlib": "^0.14.0"
   },

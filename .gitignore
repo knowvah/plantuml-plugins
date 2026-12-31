@@ -22,7 +22,7 @@ packages/jetbrains/build/
 .mcp.json
 .agent-notes/
 .claude/
-plans/
+plans/plantuml-plugins-bootstrap/
 .idea/
 .plan-mission-progress.md
 

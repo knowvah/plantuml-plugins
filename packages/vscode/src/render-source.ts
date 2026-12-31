@@ -7,6 +7,7 @@ import {
   type ThemeName,
 } from '@knowvah/plantuml-core';
 import { renderDiagram } from '@knowvah/plantuml-core/browser';
+import { splitDiagrams } from './diagrams.js';
 import { Includes } from './includes.js';
 
 export interface RenderSourceOptions {
@@ -14,13 +15,6 @@ export interface RenderSourceOptions {
   wrapperClass?: string;
   /** The folder that relative includes start from, if the document is on disk. */
   basePath?: string;
-}
-
-/** One part per `@start…`, so that a diagram missing its `@end…` still shows an error. */
-function splitDiagrams(source: string): string[] {
-  const starts = [...source.matchAll(/^[ \t]*@start\w+/gim)].map(({ index }) => index);
-  if (starts.length < 2) return [source];
-  return starts.map((start, i) => source.slice(start, starts[i + 1]));
 }
 
 function renderOne(source: string, options: RenderSourceOptions): string {
@@ -38,5 +32,5 @@ function renderOne(source: string, options: RenderSourceOptions): string {
 
 /** A diagram that cannot be drawn becomes an error panel. The others still show. */
 export function renderSource(source: string, options: RenderSourceOptions = {}): string {
-  return splitDiagrams(source).map((diagram) => renderOne(diagram, options)).join('');
+  return splitDiagrams(source).map((diagram) => renderOne(diagram.source, options)).join('');
 }

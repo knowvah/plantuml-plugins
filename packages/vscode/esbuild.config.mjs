@@ -4,12 +4,33 @@
 // (@knowvah/plantuml-core, @knowvah/plantuml-markdown-it, and the whole
 // @knowvah/plantuml-engine engine) is inlined so the .vsix ships with no
 // node_modules.
-import { writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import { bundledPackages, formatNotices } from './scripts/notices.ts';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
+
+/**
+ * The grammar's model is 3.8 MB of data that only a check needs. Inlined, every
+ * worker would have to load it, so it is copied beside the bundle and read when
+ * first asked for.
+ * @type {import('esbuild').Plugin}
+ */
+const grammarModel = {
+  name: 'grammar-model',
+  setup({ initialOptions, onResolve }) {
+    onResolve({ filter: /\/plantuml\.engine\.json$/ }, ({ path }) => {
+      const file = createRequire(import.meta.url).resolve(path);
+      const outdir = join(root, initialOptions.outdir);
+      mkdirSync(outdir, { recursive: true });
+      copyFileSync(file, join(outdir, basename(file)));
+      return { path: `./${basename(file)}`, external: true };
+    });
+  },
+};
 
 const watch = process.argv.includes('--watch');
 
@@ -28,6 +49,7 @@ const options = {
   platform: 'node',
   target: 'node20',
   external: ['vscode'],
+  plugins: [grammarModel],
   sourcemap: true,
   minify: !watch,
   logLevel: 'info',
