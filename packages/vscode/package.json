@@ -1,9 +1,9 @@
 {
   "name": "plantuml-vscode",
   "displayName": "PlantUML Preview & Syntax",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "PlantUML syntax highlighting, live preview, and Markdown-preview rendering — no Java, no plantuml.jar, no server.",
+  "description": "PlantUML syntax highlighting, error checking, live preview, an interactive explorer for large diagrams, and Markdown-preview rendering — no Java, no plantuml.jar, no server.",
   "license": "MIT",
   "publisher": "knowvah",
   "galleryBanner": {
@@ -17,7 +17,9 @@
     "c4",
     "diagram",
     "preview",
-    "svg"
+    "svg",
+    "validation",
+    "large diagrams"
   ],
   "homepage": "https://github.com/knowvah/plantuml-plugins/tree/main/packages/vscode#readme",
   "bugs": {
@@ -152,7 +154,7 @@
   "dependencies": {
     "@knowvah/plantuml-core": "workspace:*",
     "@knowvah/plantuml-engine": "^0.14.0",
-    "@knowvah/plantuml-grammar": "^1.0.3",
+    "@knowvah/plantuml-grammar": "^1.1.0",
     "@knowvah/plantuml-markdown-it": "workspace:*",
     "@knowvah/plantuml-stdlib": "^0.14.0"
   },

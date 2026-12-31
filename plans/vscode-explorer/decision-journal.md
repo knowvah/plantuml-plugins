@@ -28,3 +28,10 @@
 | 2026-12-30 | T9 | The test helper gives a webview page one second to answer | A page that was closing held up a test for up to 16 s. The extension was not slow: cancel, reload and draw take 0.4 s. All gates now take 33 s instead of 113 s. |
 | 2026-12-30 | T9 | Two VS Code windows side by side make the tests unreliable; the versions run in turn, as before | Waits failed that pass when each version runs alone. |
 | 2026-12-30 | Batch 2 | All gates pass: build, typecheck, 537 unit tests, 21 tests each in VS Code 1.125.0 and 1.151.1. The package is 4.3 MB. `packages/core` did not change | |
+| 2026-12-30 | Batch 2 | Finished comment posted on #23, start comment on #24. Batch 3 started | |
+| 2026-12-30 | T9 | `src/explorer-export.test.ts` changed too, which is in T5's write-set and not in T9's | Its Cancel test used the same diagram that turned out to be too fast. Only the test changed. |
+| 2026-12-30 | Batch 2 | Corpus check repeated, because T5 and T8 changed how files are split: 4,401 checked, 107 marked, none of those is drawn by the preview | |
+| 2026-12-30 | T10 | One more test in a real VS Code: zoom, Focus and the details of a component | The README names them, and T10 asks that every feature it names was seen working. |
+| 2026-12-30 | T10 | `STATUS.md`: old test counts and the note about a sibling engine are corrected as well | They were wrong, and the file says what is verified. |
+| 2026-12-30 | Batch 3 | All gates pass: build, typecheck, 537 unit tests, 22 tests in each VS Code. `pnpm diagrams` changes nothing | Only texts changed after that run. |
+| 2026-12-31 | After T10 | Scott announced `@knowvah/plantuml-grammar` 1.1.0; upgraded from 1.0.3, in PR 3. No code changes: its new status `uncertain` still counts as not accepted, so the engine confirms it (D1) | Of 4,401 corpus files, 217 now need the engine for a rejection instead of 251. The same 107 files are marked. All gates pass: 537 unit tests, 22 tests in each VS Code. |

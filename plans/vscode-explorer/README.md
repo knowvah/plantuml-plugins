@@ -18,7 +18,7 @@ diagram to the source; new highlighting; changes to other repositories; publishi
 |---|---|---|---|---|
 | [1 Errors](batch-1/overview.md) | T1-T4 | #22 | `feature/vscode-errors` | [x] |
 | [2 Explorer](batch-2/overview.md) | T5-T9 | #23 | `feature/vscode-explorer` | [x] |
-| [3 Release](batch-3/overview.md) | T10 | #24 | `feature/vscode-0.2.0` | [ ] |
+| [3 Release](batch-3/overview.md) | T10 | #24 | `feature/vscode-0.2.0` | [x] |
 
 All tasks run inline and in order. They share `extension.ts`, `package.json` and the build script, so nothing runs in
 parallel.
@@ -116,3 +116,13 @@ If `packages/core` changes, the JetBrains bundle is stale: rebuild it with
 - Wording of messages, settings and the README
 - Extra test cases
 - How a file from dot-plugins is adapted
+
+## Summary, 2026-12-30
+
+- **Tasks:** 10 of 10 done, plus one fix commit in batch 1.
+- **Decisions:** all in the [journal](decision-journal.md). Two are flagged for review: a file without any `@start...`
+  line is not checked, and `examples/aws-offline.puml` gets a mark.
+- **Gates:** all pass. 537 unit tests, and 22 tests each in VS Code 1.125.0 and 1.151.1. Of 4,401 corpus files, 107 are
+  marked, and the preview draws none of those. The packaged extension grew from 3.85 MB to 4.3 MB in batch 2.
+- **Not checked:** whether the CI runner can draw with WebGL. The first run of PR 2 shows it.
+- **Left for Scott:** sign and open the three PRs, merge them in order, and run the **Publish VS Code Extension** workflow.
