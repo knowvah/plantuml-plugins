@@ -5,6 +5,7 @@
  */
 import type { Worker } from 'node:worker_threads';
 import type { ThemeName } from '@knowvah/plantuml-core';
+import type { DiagramXdot } from '@knowvah/plantuml-core/browser';
 import type { Problem } from './check.js';
 
 /** What to draw. */
@@ -17,19 +18,28 @@ export interface RenderRequest {
 
 export type CheckRequest = Omit<RenderRequest, 'theme'>;
 
+export interface XdotRequest extends CheckRequest {
+  /** A page of the diagram, counted from 0. */
+  page: number;
+}
+
 /** What the host posts to the worker, by `kind`. */
 export type WorkerRequest =
   | ({ kind: 'render' } & RenderRequest)
-  | ({ kind: 'check' } & CheckRequest);
+  | ({ kind: 'check' } & CheckRequest)
+  | ({ kind: 'xdot' } & XdotRequest);
 
 export interface Failure {
   ok: false;
   message: string;
+  /** The time limit ended it. */
+  timedOut?: true;
 }
 
 /** What the worker posts back. */
 export type RenderResponse = { ok: true; svg: string } | Failure;
 export type CheckResponse = { ok: true; problems: Problem[] } | Failure;
+export type XdotResponse = { ok: true; result: DiagramXdot } | Failure;
 
 export interface AskOptions {
   timeoutMs: number;
@@ -73,5 +83,5 @@ export function ask<T>(
 
 function timedOut(timeoutMs: number): Failure {
   const message = `Rendering exceeded the ${timeoutMs} ms timeout and was aborted.`;
-  return { ok: false, message };
+  return { ok: false, message, timedOut: true };
 }

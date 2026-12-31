@@ -17,7 +17,9 @@ import type {
   RenderRequest,
   RenderResponse,
   WorkerRequest,
+  XdotResponse,
 } from './worker-request.js';
+import { xdotPage } from './xdot.js';
 
 /**
  * The async renderer comes first, since it alone can load the ELK layout engine.
@@ -33,12 +35,16 @@ async function render({ source, theme = 'default', basePath }: RenderRequest): P
 }
 
 // The host's own time limit applies, so none is set here.
-async function answer(request: WorkerRequest): Promise<RenderResponse | CheckResponse> {
+async function answer(
+  request: WorkerRequest,
+): Promise<RenderResponse | CheckResponse | XdotResponse> {
   switch (request.kind) {
     case 'render':
       return { ok: true, svg: await render(request) };
     case 'check':
       return { ok: true, problems: check(request.source, request.basePath) };
+    case 'xdot':
+      return { ok: true, result: xdotPage(request.source, request.page, request.basePath) };
   }
 }
 

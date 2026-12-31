@@ -40,7 +40,7 @@
   "scripts": {
     "build": "node esbuild.config.mjs",
     "dev": "node esbuild.config.mjs --watch",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.test.json",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.webview.json && tsc --noEmit -p tsconfig.test.json",
     "test": "vitest run",
     "test:vscode": "node test/vscode/run.mts",
     "package": "vsce package --no-dependencies"
@@ -116,6 +116,12 @@
         "title": "Open Preview to the Side",
         "category": "PlantUML",
         "icon": "$(open-preview)"
+      },
+      {
+        "command": "plantuml.openInExplorer",
+        "title": "Open in Explorer",
+        "category": "PlantUML",
+        "icon": "$(telescope)"
       }
     ],
     "menus": {
@@ -124,12 +130,21 @@
           "command": "plantuml.showPreview",
           "when": "editorLangId == plantuml",
           "group": "navigation"
+        },
+        {
+          "command": "plantuml.openInExplorer",
+          "when": "editorLangId == plantuml || activeWebviewPanelId == 'plantuml.preview'",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
         {
           "command": "plantuml.showPreview",
           "when": "editorLangId == plantuml"
+        },
+        {
+          "command": "plantuml.openInExplorer",
+          "when": "editorLangId == plantuml || activeWebviewPanelId == 'plantuml.preview'"
         }
       ]
     }
@@ -142,6 +157,8 @@
     "@knowvah/plantuml-stdlib": "^0.14.0"
   },
   "devDependencies": {
+    "@knowvah/dot-engine": "2.23.0",
+    "@knowvah/dot-explorer": "^4.10.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
     "@types/vscode": "~1.125.0",

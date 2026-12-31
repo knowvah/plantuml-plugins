@@ -21,4 +21,10 @@ describe('splitDiagrams', () => {
       { source: '@startgantt', firstLine: 8 },
     ]);
   });
+
+  it('skips a start line with nothing under it when another follows', () => {
+    expect(splitDiagrams('@startuml\n\n@startuml\nA -> B\n@enduml')).toEqual([
+      { source: '@startuml\nA -> B\n@enduml', firstLine: 2 },
+    ]);
+  });
 });

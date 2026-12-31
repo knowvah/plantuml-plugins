@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: MIT
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, describe, it } from 'mocha';
+import { after, afterEach, before, describe, it } from 'mocha';
 import * as vscode from 'vscode';
-import { readPreview } from './devtools.js';
+import type { FromWebview } from '../../src/explorer-protocol.js';
+import type { PlantUmlExtensionApi } from '../../src/extension.js';
+import { inWebview, inWorkbench, readPreview, until } from './devtools.js';
 
 const FOLDER = process.env.PLANTUML_TEST_FILES!;
 const FENCE = '```';
@@ -98,6 +100,204 @@ describe('error marks', () => {
     await marksOf(document.uri, 1);
     await vscode.languages.setTextDocumentLanguage(document, 'plaintext');
     await marksOf(document.uri, 0);
+  });
+});
+
+describe('the explorer', () => {
+  type Summary = Extract<FromWebview, { type: 'result' }>['result'];
+
+  const uml = (...lines: string[]) => ['@startuml', ...lines, '@enduml', ''].join('\n');
+  const SMALL = uml('[Ann] --> [Bob]');
+  /** A chain with links across it takes far longer than a test to lay out. */
+  const SLOW = uml(
+    ...Array.from({ length: 999 }, (_, i) => `[c${i}] --> [c${i + 1}]`),
+    ...Array.from({ length: 300 }, (_, i) => `[c${(i * 37) % 1000}] --> [c${(i * 11) % 1000}]`),
+  );
+
+  let messages: FromWebview[] = [];
+  let listener: vscode.Disposable;
+  const results = (): Summary[] =>
+    messages.flatMap((message) => (message.type === 'result' ? [message.result] : []));
+  const nextResult = (count = 1) => until(`result ${count}`, () => results()[count - 1]);
+  const panels = () =>
+    vscode.window.tabGroups.all.flatMap(({ tabs }) => tabs).filter(({ input }) =>
+      input instanceof vscode.TabInputWebview && input.viewType.endsWith('plantuml.explorer'));
+
+  async function explore(name: string, source: string): Promise<vscode.TextEditor> {
+    const path = join(FOLDER, name);
+    writeFileSync(path, source);
+    const editor = await vscode.window.showTextDocument(vscode.Uri.file(path));
+    await vscode.commands.executeCommand('plantuml.openInExplorer');
+    return editor;
+  }
+  const replaceAll = async ({ document }: vscode.TextEditor, text: string) => {
+    const edit = new vscode.WorkspaceEdit();
+    const end = document.lineAt(document.lineCount - 1).range.end;
+    edit.replace(document.uri, new vscode.Range(new vscode.Position(0, 0), end), text);
+    await vscode.workspace.applyEdit(edit);
+    // An unsaved file would keep VS Code from closing.
+    await document.save();
+  };
+  const pressReload = (reason: string) =>
+    inWebview('Reload', `
+      if (!page.getElementById('changed').textContent.includes('${reason}')) return undefined;
+      if (page.getElementById('changed').hidden) return undefined;
+      page.getElementById('reload').click();
+      return true;`);
+  const shows = (text: string) =>
+    inWebview(`the text "${text}"`, `
+      return page.getElementById('stage')?.textContent.includes('${text}') || undefined;`);
+  const log = () => {
+    const folder = join(FOLDER, 'u/logs'); // `run.mts` puts VS Code's own files in `u`.
+    const files = readdirSync(folder, { recursive: true, encoding: 'utf8' });
+    const ours = files.filter((path) => path.endsWith('PlantUML Explorer.log'));
+    return ours.map((path) => readFileSync(join(folder, path), 'utf8')).join('');
+  };
+
+  before(async () => {
+    const extension = vscode.extensions.getExtension<PlantUmlExtensionApi>('knowvah.plantuml-vscode');
+    const { explorer } = await extension!.activate();
+    listener = explorer!.onMessage((message) => messages.push(message));
+  });
+  after(() => listener.dispose());
+  afterEach(async () => {
+    const problems = messages.filter(({ type }) => type === 'violation' || type === 'failed');
+    messages = [];
+    await vscode.commands.executeCommand('notifications.clearAll');
+    assert.deepEqual(problems, []);
+  });
+
+  it('opens a component diagram with a package, a note and C4, in the current column', async () => {
+    await explore('shop.puml', uml(
+      '!include <C4/C4_Context>',
+      'Person(ann, "Ann")',
+      'package "Shop" {',
+      '  [Basket] --> [Payment]',
+      '}',
+      'note right of Payment : checked daily',
+      'Rel(ann, Basket, "Uses")',
+    ));
+    // Three names and the note; the third edge ties the note to its component.
+    assert.deepEqual(await nextResult(), { status: 'ready', nodes: 4, edges: 3 });
+    assert.equal(vscode.window.tabGroups.all.length, 1);
+    assert.deepEqual(panels().map(({ label, isActive }) => [label, isActive]), [['Explore shop.puml', true]]);
+  });
+
+  it('finds a component by its name, and logs neither', async () => {
+    await explore('search.puml', SMALL.replace('Bob', 'SecretBob'));
+    await nextResult();
+    await inWebview('the search box', `
+      page.querySelector('#stage button').click();
+      const input = page.querySelector('#stage input');
+      input.value = 'secretb';
+      input.dispatchEvent(new InputEvent('input'));
+      return true;`);
+    const found = await inWebview<string>('one match', `
+      const rows = page.querySelectorAll('[role="option"]');
+      return rows.length === 1 ? rows[0].textContent : undefined;`);
+    assert.equal(found, 'SecretBob');
+    const text = await until('the log', () => {
+      const written = log();
+      return written.includes('search.puml: ready, 2 nodes, 1 edges') ? written : undefined;
+    });
+    assert.match(text, /search\.puml: exported 2 nodes and 1 edges in \d+\.\d s/);
+    assert.doesNotMatch(text + JSON.stringify(messages), /secretb/i);
+  });
+
+  const TYPES: [string, string, Summary][] = [
+    ['sequence', uml('Ann -> Bob : hello'), { status: 'ready', nodes: 2, edges: 1 }],
+    ['class', uml('class Ann', 'class Bob', 'Ann --> Bob'), { status: 'ready', nodes: 2, edges: 1 }],
+    ['state', uml('[*] --> Idle', 'Idle --> Busy'), { status: 'ready', nodes: 3, edges: 2 }],
+  ];
+  for (const [type, source, expected] of TYPES) {
+    it(`opens a ${type} diagram`, async () => {
+      await explore(`${type}.puml`, source);
+      assert.deepEqual(await nextResult(), expected);
+    });
+  }
+
+  it('draws a sprite, which its content policy allows', async () => {
+    const rows = Array.from({ length: 16 }, () => 'F'.repeat(16));
+    await explore('sprite.puml', uml(
+      'sprite $dot [16x16/16] {', ...rows, '}',
+      'rectangle "<$dot,scale=4,color=#ff0000>" as a',
+    ));
+    assert.deepEqual(await nextResult(), { status: 'ready', nodes: 1, edges: 0 });
+    await inWebview('the red sprite', `
+      const canvas = page.querySelector('#stage canvas[data-layer="exact"]');
+      const { data } = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      const isRed = (i) => data[i] > 200 && data[i + 1] < 60 && data[i + 2] < 60 && data[i + 3] > 200;
+      for (let i = 0; i < data.length; i += 4) if (isRed(i)) return true;
+      return undefined;`);
+  });
+
+  it('says which types it can show for a mind map', async () => {
+    await explore('map.puml', '@startmindmap\n* a\n** b\n@endmindmap\n');
+    await shows('It shows sequence, class, object, component');
+    assert.deepEqual(await nextResult(), { status: 'error' });
+  });
+
+  it('can be cancelled during a slow layout, and Reload works after it', async () => {
+    const editor = await explore('slow.puml', SLOW);
+    await shows('Laying out');
+    await inWebview('Cancel', `
+      const button = [...page.querySelectorAll('#stage button')].find((item) => item.textContent === 'Cancel');
+      button?.click();
+      return button ? true : undefined;`);
+    assert.deepEqual(await nextResult(), { status: 'cancelled' });
+    await replaceAll(editor, SMALL);
+    await pressReload('File changed');
+    assert.deepEqual(await nextResult(2), { status: 'ready', nodes: 2, edges: 1 });
+  });
+
+  it('shows a bar after an edit, and draws the new text only on Reload', async () => {
+    const editor = await explore('edit.puml', SMALL);
+    await nextResult();
+    await replaceAll(editor, uml('[Ann] --> [Bob]', '[Bob] --> [Cid]'));
+    await inWebview('the bar', `return page.getElementById('changed').hidden ? undefined : true;`);
+    assert.equal(results().length, 1);
+    await pressReload('File changed');
+    assert.deepEqual(await nextResult(2), { status: 'ready', nodes: 3, edges: 2 });
+  });
+
+  it('opens from the button on the preview', async () => {
+    await preview('button.puml', SMALL);
+    await readPreview('Ann');
+    await vscode.commands.executeCommand('workbench.action.focusNextGroup');
+    await inWorkbench('the button', `
+      const button = document.querySelector('.editor-group-container.active .editor-actions a[aria-label^="Open in Explorer"]');
+      button?.click();
+      return button ? true : undefined;`);
+    assert.deepEqual(await nextResult(), { status: 'ready', nodes: 2, edges: 1 });
+    assert.deepEqual(panels().map(({ label }) => label), ['Explore button.puml']);
+  });
+
+  it('lists several diagrams, with the one at the cursor first', async () => {
+    const path = join(FOLDER, 'several.puml');
+    writeFileSync(path, SMALL + uml('title The second', '[Ann] --> [Bob]', '[Bob] --> [Cid]'));
+    const selection = new vscode.Range(4, 0, 4, 0);
+    await vscode.window.showTextDocument(vscode.Uri.file(path), { selection });
+    const opened = vscode.commands.executeCommand('plantuml.openInExplorer');
+    await inWorkbench('the list', `
+      const list = document.querySelector('.quick-input-widget');
+      return list && list.style.display !== 'none' && list.textContent.includes('The second') || undefined;`);
+    await vscode.commands.executeCommand('workbench.action.acceptSelectedQuickOpenItem');
+    await opened;
+    assert.deepEqual(await nextResult(), { status: 'ready', nodes: 3, edges: 2 });
+    assert.deepEqual(panels().map(({ label }) => label), ['Explore several.puml (The second)']);
+  });
+
+  it('is offered when the preview runs out of time', async () => {
+    const settings = vscode.workspace.getConfiguration('plantuml.preview');
+    await settings.update('renderTimeoutSeconds', 1, vscode.ConfigurationTarget.Global);
+    try {
+      await preview('timeout.puml', SLOW);
+      await inWorkbench('the offer', `
+        const items = [...document.querySelectorAll('.notification-list-item')];
+        return items.some((item) => item.textContent.includes('The preview ran out of time')) || undefined;`);
+    } finally {
+      await settings.update('renderTimeoutSeconds', undefined, vscode.ConfigurationTarget.Global);
+    }
   });
 });
 

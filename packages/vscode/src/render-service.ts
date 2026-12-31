@@ -17,7 +17,13 @@ import {
   type RenderRequest,
   type RenderResponse,
   type WorkerRequest,
+  type XdotRequest,
+  type XdotResponse,
 } from './worker-request.js';
+
+/** Some valid diagrams take minutes to lay out, and the user can cancel. */
+export const XDOT_LIMIT_HOURS = 2;
+const HOUR_MS = 3_600_000;
 
 export class PlantUmlRenderService {
   private readonly active = new Set<Worker>();
@@ -42,6 +48,14 @@ export class PlantUmlRenderService {
     return this.askOnce<RenderResponse>(
       { kind: 'render', ...req },
       { timeoutMs: this.timeoutMs(), signal },
+    );
+  }
+
+  /** One page of a diagram for the explorer. Like `render`, but with a limit of its own. */
+  xdot(req: XdotRequest, signal?: AbortSignal): Promise<XdotResponse> {
+    return this.askOnce<XdotResponse>(
+      { kind: 'xdot', ...req },
+      { timeoutMs: XDOT_LIMIT_HOURS * HOUR_MS, signal },
     );
   }
 

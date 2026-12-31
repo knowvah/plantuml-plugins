@@ -17,7 +17,7 @@ diagram to the source; new highlighting; changes to other repositories; publishi
 | Batch | Tasks | Issue | PR branch | Done |
 |---|---|---|---|---|
 | [1 Errors](batch-1/overview.md) | T1-T4 | #22 | `feature/vscode-errors` | [x] |
-| [2 Explorer](batch-2/overview.md) | T5-T9 | #23 | `feature/vscode-explorer` | [ ] |
+| [2 Explorer](batch-2/overview.md) | T5-T9 | #23 | `feature/vscode-explorer` | [x] |
 | [3 Release](batch-3/overview.md) | T10 | #24 | `feature/vscode-0.2.0` | [ ] |
 
 All tasks run inline and in order. They share `extension.ts`, `package.json` and the build script, so nothing runs in

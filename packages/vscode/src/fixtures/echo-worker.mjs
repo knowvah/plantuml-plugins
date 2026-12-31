@@ -24,6 +24,11 @@ parentPort.on('message', (req) => {
     parentPort.postMessage({ ok: true, problems: [{ line: threadId, message }] });
     return;
   }
+  if (req.kind === 'xdot') {
+    const xdot = `${req.source}, page ${req.page}`;
+    parentPort.postMessage({ ok: true, result: { kind: 'graph', xdot, nodes: 0, edges: 0 } });
+    return;
+  }
   parentPort.postMessage({
     ok: true,
     svg: `<svg data-theme="${req.theme ?? 'none'}"></svg>`,

@@ -3,8 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeDocument, resetEditor } from '../test/helpers/fake-vscode.js';
 import { EDIT_DELAY_MS } from './newest-wins.js';
 import { PreviewManager } from './preview-manager.js';
-import type { PlantUmlRenderService } from './render-service.js';
-import type { RenderRequest, RenderResponse } from './worker-request.js';
+import type { Failure, RenderRequest, RenderResponse } from './worker-request.js';
 
 vi.mock('vscode', async () => (await import('../test/helpers/fake-vscode.js')).vscode);
 
@@ -12,28 +11,31 @@ interface Render {
   request: RenderRequest;
   signal: AbortSignal;
   answer(svg: string): Promise<void>;
+  fail(failure: Failure): Promise<void>;
 }
 
 /** A renderer whose answers the test gives, in the order it likes. */
 function setUp() {
   const editor = resetEditor();
+  const onTimeout = vi.fn();
   const renders: Render[] = [];
-  const render = (request: RenderRequest, signal: AbortSignal) =>
+  const render = (request: RenderRequest, signal?: AbortSignal) =>
     new Promise<RenderResponse>((resolve) => {
-      const answer = async (svg: string) => {
-        resolve({ ok: true, svg });
+      const settle = async (response: RenderResponse) => {
+        resolve(response);
         await vi.advanceTimersByTimeAsync(0);
       };
-      renders.push({ request, signal, answer });
+      const answer = (svg: string) => settle({ ok: true, svg });
+      renders.push({ request, signal: signal as AbortSignal, answer, fail: settle });
     });
-  const manager = new PreviewManager({ render } as unknown as PlantUmlRenderService);
+  const manager = new PreviewManager({ render }, onTimeout);
   const file = new FakeDocument('/work/a.puml', 'first');
   const document = file as unknown as vscode.TextDocument;
   const type = (text: string) => {
     file.setText(text);
     manager.changed(document);
   };
-  return { editor, renders, manager, document, type };
+  return { editor, renders, manager, document, type, onTimeout };
 }
 
 beforeEach(() => void vi.useFakeTimers());
@@ -101,6 +103,25 @@ describe('PreviewManager', () => {
     type('second');
     vi.advanceTimersByTime(EDIT_DELAY_MS);
     expect(renders).toEqual([]);
+  });
+
+  it('reports a preview that ran out of time, and no other failure', async () => {
+    const { editor, renders, manager, document, onTimeout } = setUp();
+    manager.show(document);
+    await renders[0].fail({ ok: false, message: 'Broken' });
+    expect(onTimeout).not.toHaveBeenCalled();
+    manager.refreshAll();
+    await renders[1].fail({ ok: false, message: 'Too slow', timedOut: true });
+    expect(onTimeout.mock.calls).toEqual([[document.uri]]);
+    expect(editor.panels[0].pages.at(-1)).toContain('Too slow');
+  });
+
+  it('knows the file of the active preview', () => {
+    const { editor, manager, document } = setUp();
+    manager.show(document);
+    expect(manager.activeFile()).toBeUndefined();
+    editor.panels[0].active = true;
+    expect(manager.activeFile()).toBe(document.uri);
   });
 
   it('closes its panels when disposed', () => {

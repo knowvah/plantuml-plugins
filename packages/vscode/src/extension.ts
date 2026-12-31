@@ -4,6 +4,7 @@
  *
  *  - the `.puml` live preview (a webview fed by a terminable worker thread),
  *  - the error marks in the editor, from a worker thread of their own,
+ *  - the explorer for large diagrams (see `explorer-commands.ts`),
  *  - the Markdown-preview fence renderer (via `extendMarkdownIt`),
  *  - configuration, read per render so changes need no window reload.
  */
@@ -11,6 +12,7 @@ import * as vscode from 'vscode';
 import type { MarkdownIt } from 'markdown-it';
 import { CheckService } from './check-service.js';
 import { Diagnostics, LANGUAGE_ID, VALIDATION_SETTING } from './diagnostics.js';
+import { registerExplorer, type ExplorerFeature } from './explorer-commands.js';
 import { extendMarkdownIt } from './markdown.js';
 import {
   PreviewManager,
@@ -25,15 +27,19 @@ const LOG_NAME = 'PlantUML Explorer';
 /** What VS Code reads off the activate() result to extend the Markdown preview. */
 export interface PlantUmlExtensionApi {
   extendMarkdownIt(md: MarkdownIt): MarkdownIt;
+  /** Only when VS Code runs this extension's tests. */
+  explorer?: ExplorerFeature;
 }
 
-function registerDiagnostics(context: vscode.ExtensionContext, workerPath: string): void {
+function registerDiagnostics(
+  context: vscode.ExtensionContext,
+  workerPath: string,
+  log: vscode.LogOutputChannel,
+): void {
   const { workspace } = vscode;
-  const log = vscode.window.createOutputChannel(LOG_NAME, { log: true });
   const checker = new CheckService(workerPath);
   const diagnostics = new Diagnostics(checker, log);
   context.subscriptions.push(
-    log,
     checker,
     diagnostics,
     workspace.onDidOpenTextDocument((document) => diagnostics.opened(document)),
@@ -57,11 +63,18 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
   // The timeout is a getter, not a value: a changed setting takes effect on the
   // next render rather than on the next window reload.
   const renderer = new PlantUmlRenderService(workerPath, configuredTimeoutMs);
-  const previews = new PreviewManager(renderer);
-
-  registerDiagnostics(context, workerPath);
+  const log = vscode.window.createOutputChannel(LOG_NAME, { log: true });
+  registerDiagnostics(context, workerPath, log);
+  const explorer = registerExplorer(context, {
+    exporter: renderer,
+    log,
+    previewedFile: () => previews.activeFile(),
+  });
+  const previews: PreviewManager = new PreviewManager(renderer, explorer.previewTimedOut);
 
   context.subscriptions.push(
+    log,
+    explorer,
     { dispose: () => renderer.disposeAll() },
     { dispose: () => previews.dispose() },
 
@@ -88,6 +101,7 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
   return {
     extendMarkdownIt: (md: MarkdownIt) =>
       extendMarkdownIt(md, { theme: configuredTheme, enabled: markdownEnabled }),
+    ...(context.extensionMode === vscode.ExtensionMode.Test && { explorer }),
   };
 }
 
