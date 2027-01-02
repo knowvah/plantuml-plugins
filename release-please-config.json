@@ -1,0 +1,10 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "node",
+  "separate-pull-requests": false,
+  "bump-minor-pre-major": true,
+  "bootstrap-sha": "ebcf0d94265d6986d08b90c23bf02df2d20fc35c",
+  "packages": {
+    "packages/core": {}
+  }
+}
