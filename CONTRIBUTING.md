@@ -67,6 +67,84 @@ because the engine was then a `link:` to an unpublished sibling checkout, which
 Dependabot cannot reach. Do not reintroduce a `link:` or `file:` dependency on
 a path outside this repo: it breaks CI, Dependabot and fresh clones at once.
 
+## Releasing the npm packages
+
+Only `@knowvah/plantuml-core` is released to npm so far. You do not set its
+version or publish it by hand:
+
+1. Merge Conventional Commits to `main`. Those that touch `packages/core` count
+   for its release.
+2. [release-please](https://github.com/googleapis/release-please) keeps one
+   **release PR** open, with the new version and changelog.
+3. A maintainer merges that PR. The **Release** workflow then makes the tag and
+   the GitHub release, and publishes to npm with provenance and no stored token.
+
+| Commit | Before 1.0 | From 1.0 |
+| --- | --- | --- |
+| `fix` | patch | patch |
+| `feat` | minor | minor |
+| `feat!`, or a `BREAKING CHANGE:` footer | minor | major |
+| any other type | no release | no release |
+
+If the release PR's checks wait for approval, approve the run in the Actions tab.
+If a publish fails, run the workflow again on `main`: it publishes each version
+that npm does not have.
+
+### First-time npm setup
+
+A maintainer does this once. npm takes a trusted publisher only for a package
+that exists, so the first version is published by hand. Until then the workflow
+skips the package with a warning.
+
+**1. Create the environment**, limited to `main`:
+
+```bash
+gh api -X PUT repos/knowvah/plantuml-plugins/environments/release \
+  -F 'deployment_branch_policy[protected_branches]=false' \
+  -F 'deployment_branch_policy[custom_branch_policies]=true'
+gh api -X POST \
+  repos/knowvah/plantuml-plugins/environments/release/deployment-branch-policies \
+  -f name=main
+```
+
+Actions must also be allowed to create pull requests, in the repo's settings
+under Actions → General. It is on now.
+
+**2. Publish the first version** from an up-to-date `main`. Use `pnpm pack`, not
+`npm pack`, which would leave `workspace:` versions in the package:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm -r build
+npm login
+npm publish "$(cd packages/core && pnpm pack --pack-destination "$(mktemp -d)" | tail -1)" \
+  --access public
+```
+
+**3. Mark that commit as released**, so that the next changelog starts after it:
+
+```bash
+gh release create plantuml-core-v0.1.0 --repo knowvah/plantuml-plugins \
+  --target "$(git rev-parse HEAD)" --title 'plantuml-core: v0.1.0' \
+  --notes 'First release on npm.'
+```
+
+**4. Add the trusted publisher** on npmjs.com, in the package's settings under
+Trusted Publisher → GitHub Actions:
+
+| Field | Value |
+| --- | --- |
+| Organization or user | `knowvah` |
+| Repository | `plantuml-plugins` |
+| Workflow filename | `release.yml` |
+| Environment name | `release` |
+| Allowed actions | `npm publish` |
+
+To release another package, add its folder to `release-please-config.json` and
+its version to `.release-please-manifest.json`. Give its `package.json` the
+`homepage`, `repository` and `publishConfig` that `packages/core` has, then do
+steps 2 to 4 for it.
+
 ## Releasing the VS Code extension
 
 `plantuml-vscode` goes to the VS Code Marketplace and Open VSX, both from one

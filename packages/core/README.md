@@ -2,10 +2,32 @@
 
 Framework-agnostic PlantUML → SVG render logic, powered by the pure-TypeScript
 [`@knowvah/plantuml-engine`](https://github.com/knowvah/plantuml-engine). Every adapter in
-[plantuml-plugins](../..) is a thin shell around this package.
+[plantuml-plugins](https://github.com/knowvah/plantuml-plugins) is a thin shell around this package.
 
-> **Not published.** All three entry points are implemented and tested; nothing
-> here is on npm.
+## Install
+
+```bash
+npm install @knowvah/plantuml-core
+```
+
+It needs Node 22 or later, and is ESM only. The engine and the standard library
+come with it.
+
+In Node, at build time:
+
+```js
+import { renderPlantUmlHtml } from '@knowvah/plantuml-core';
+
+const html = await renderPlantUmlHtml('Alice -> Bob: hello');
+```
+
+In a page, through a bundler:
+
+```js
+import { renderDiagram } from '@knowvah/plantuml-core/browser';
+
+document.body.innerHTML = renderDiagram('Alice -> Bob: hello');
+```
 
 ## Entry points
 
