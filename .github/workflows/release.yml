@@ -1,0 +1,87 @@
+name: Release
+
+# release-please (manifest mode) + npm OIDC trusted publishing.
+# Pushes to main open/update a "release PR" that bumps each changed package and
+# its CHANGELOG from Conventional Commits. Merging that PR creates per-package
+# tags + GitHub Releases; this workflow then publishes each version that npm
+# does not have yet, via OIDC (no NPM_TOKEN, with provenance).
+#
+# It asks npm rather than release-please, because a run can fail after it has
+# made the releases. The next run then finds the versions still missing and
+# publishes them, so re-running is the fix.
+#
+# Each released package has a trusted publisher on npmjs.com pinned to repo
+# knowvah/plantuml-plugins, workflow file `release.yml`, environment `release`.
+# DO NOT rename this file or change the environment, or the publishers break.
+# Setup, and how to add a package: CONTRIBUTING.md.
+on:
+  push:
+    branches: [main]
+  # Refreshes the release PR, and publishes versions that an earlier, failed run
+  # left out. Versions change only when a release PR is merged.
+  workflow_dispatch: {}
+
+concurrency: release-${{ github.ref }}
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write # OIDC trusted publishing + provenance
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      # Only on main: a dispatch can name any branch.
+      - name: Find versions that are not on npm
+        id: unpublished
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          paths="$(scripts/unpublished-packages.sh)"
+          echo "To publish: $paths"
+          echo "paths=$paths" >> "$GITHUB_OUTPUT"
+
+      # The steps below run only when there is something to publish.
+      # pnpm's version comes from package.json `packageManager`.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: ${{ steps.unpublished.outputs.paths && steps.unpublished.outputs.paths != '[]' }}
+
+      # Trusted publishing needs npm 11.5.1 or later, which Node 26 includes.
+      # No cache: a release must not build from files that another run left.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ steps.unpublished.outputs.paths && steps.unpublished.outputs.paths != '[]' }}
+        with:
+          node-version: 26
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - if: ${{ steps.unpublished.outputs.paths && steps.unpublished.outputs.paths != '[]' }}
+        run: pnpm install --frozen-lockfile
+
+      - if: ${{ steps.unpublished.outputs.paths && steps.unpublished.outputs.paths != '[]' }}
+        run: pnpm -r build
+
+      # `pnpm pack` rewrites workspace:* to real versions; npm uploads the
+      # tarball with OIDC + provenance.
+      - name: Publish to npm
+        if: ${{ steps.unpublished.outputs.paths && steps.unpublished.outputs.paths != '[]' }}
+        env:
+          PATHS_TO_PUBLISH: ${{ steps.unpublished.outputs.paths }}
+        run: |
+          set -euo pipefail
+          echo "$PATHS_TO_PUBLISH" | jq -r '.[]' | while read -r pkgdir; do
+            echo "==> packing $pkgdir"
+            tgz="$(cd "$pkgdir" && pnpm pack --pack-destination "$RUNNER_TEMP" | tail -1)"
+            echo "==> publishing $tgz"
+            npm publish "$tgz" --provenance --access public
+          done

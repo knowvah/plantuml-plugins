@@ -4,22 +4,14 @@ import type { DiagramXdot } from '@knowvah/plantuml-core/browser';
 import { XDOT_LIMIT_HOURS } from './render-service.js';
 import type { XdotResponse } from './worker-request.js';
 
-/** The types that the engine gives as graphs, by its own names for them. */
-const GRAPH_TYPES = [
-  'sequence',
-  'class',
-  'object',
-  'description',
-  'state',
-  'activity',
-  'activity-legacy',
-];
 const NO_GRAPH =
   'The explorer cannot show this type of diagram. It shows sequence, class, object, component, ' +
   'deployment, use case, state and activity diagrams. The preview shows all types.';
+/** In the engine's own message when a diagram needs ELK, which the explorer does not load. */
+const ELK_PRAGMA = '!pragma layout elk';
 const NO_ELK =
   'The explorer cannot show a diagram that uses the ELK layout. ' +
-  'Remove "!pragma layout elk" to explore it, or use the preview.';
+  `Remove "${ELK_PRAGMA}" to explore it, or use the preview.`;
 const EMPTY = 'The diagram is empty.';
 const OUT_OF_TIME = `The layout was stopped after ${XDOT_LIMIT_HOURS} hours.`;
 
@@ -32,6 +24,9 @@ function describeError(
   { reason, message, line }: Extract<DiagramXdot, { kind: 'error' }>,
   firstLine: number,
 ): Export {
+  if (reason === 'internal' && message.includes(ELK_PRAGMA)) {
+    return { ok: false, message: NO_ELK, problem: 'ELK layout' };
+  }
   const problem = `error (${reason})`;
   if (line === undefined) return { ok: false, message, problem };
   const lineInFile = firstLine + line;
@@ -47,10 +42,7 @@ export function toExport(response: XdotResponse, firstLine: number): Export {
   }
   const { result } = response;
   if (result.kind === 'error') return describeError(result, firstLine);
-  if (result.kind === 'unsupported') {
-    const isElk = GRAPH_TYPES.includes(result.diagramType);
-    return { ok: false, message: isElk ? NO_ELK : NO_GRAPH, problem: isElk ? 'ELK layout' : 'no graph' };
-  }
+  if (result.kind === 'unsupported') return { ok: false, message: NO_GRAPH, problem: 'no graph' };
   const { xdot, nodes, edges } = result;
   if (nodes === 0) return { ok: false, message: EMPTY, problem: 'empty' };
   return { ok: true, bytes: new TextEncoder().encode(xdot).buffer, nodes, edges };

@@ -91,8 +91,10 @@ file-type claim.
    and client-side rendering. The real fix is a `deterministicMeasurer` flag
    upstream. Tests here assert structure, never pixels.
 5. **Publishing.** The engine is on npm, so nothing outside this repo blocks
-   publishing the adapters and plugins. The VS Code extension has a publish
-   workflow; the npm packages and the JetBrains plugin do not yet.
+   publishing the adapters and plugins. The VS Code extension and
+   `@knowvah/plantuml-core` have a release workflow, which the adapter packages
+   can join; the JetBrains plugin has none yet. See
+   [CONTRIBUTING.md](CONTRIBUTING.md#releasing-the-npm-packages).
 
 ## Picking this up on another machine
 
