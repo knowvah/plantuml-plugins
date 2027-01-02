@@ -9,7 +9,7 @@
  * needs a pre-resolved store here. Without one this module refuses the render up
  * front and names the include.
  */
-import { renderSync, renderXdotPagesSync } from '@knowvah/plantuml-engine';
+import { renderSync, renderXdotPagesSync, type ElkBackend } from '@knowvah/plantuml-engine';
 import {
   DEFAULT_WRAPPER_CLASS,
   ensureStartDirective,
@@ -19,6 +19,9 @@ import {
   toInlineSvg,
   type ThemeName,
 } from './shared.js';
+
+/** Loads the ELK layout engine, for {@link BrowserRenderOptions.elk}. */
+export { loadElk, type ElkBackend } from '@knowvah/plantuml-engine';
 
 /** Finds an included file when the diagram asks for it. Must answer at once. */
 export interface IncludeLookup {
@@ -42,6 +45,11 @@ export interface BrowserRenderOptions {
    * Pass an {@link IncludeLookup} instead when the paths are not known up front.
    */
   includeStore?: Record<string, string> | IncludeLookup;
+  /**
+   * The result of `await loadElk()`. Diagrams with `!pragma layout elk` need it,
+   * because rendering here cannot wait for it to load. Others ignore it.
+   */
+  elk?: ElkBackend;
 }
 
 /** Matches an include directive and captures its target, one per line. */
@@ -136,6 +144,7 @@ export function renderDiagram(
   try {
     svg = renderSync(wrapped, {
       theme: opts.theme ?? 'default',
+      elk: opts.elk,
       ...storeOption(opts.includeStore),
     });
   } catch (e: unknown) {
@@ -171,7 +180,7 @@ export type DiagramXdot =
  */
 export function renderDiagramXdot(
   source: string,
-  opts: Pick<BrowserRenderOptions, 'includeStore'> = {},
+  opts: Pick<BrowserRenderOptions, 'includeStore' | 'elk'> = {},
 ): DiagramXdot[] {
   const wrapped = ensureStartDirective(source);
   // Wrapping puts one line above the author's first.
@@ -183,7 +192,10 @@ export function renderDiagramXdot(
     return [{ kind: 'error', reason: 'include', message, line: line - added }];
   }
   try {
-    const pages = renderXdotPagesSync(wrapped, storeOption(opts.includeStore));
+    const pages = renderXdotPagesSync(wrapped, {
+      elk: opts.elk,
+      ...storeOption(opts.includeStore),
+    });
     return pages.map((page) =>
       page.kind === 'error' && page.line !== undefined
         ? { ...page, line: Math.max(1, page.line - added) }

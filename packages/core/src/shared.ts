@@ -196,6 +196,8 @@ export function plantUmlErrorText(svg: string): string | undefined {
 }
 
 const ELK_PRAGMA = '!pragma layout elk';
+const ELK_HELP_URL =
+  'https://github.com/knowvah/plantuml-plugins/tree/main/packages/core#elk-layout';
 
 /**
  * True when the diagram is fine but uses the ELK layout, which the engine's
@@ -306,8 +308,8 @@ export function svgProblem(svg: string): string | undefined {
     // First, because plantUmlErrorText can pick a line of the echoed source.
     if (needsElk(svg)) {
       return (
-        'the diagram uses the ELK layout, which is not available here. ' +
-        `Remove "${ELK_PRAGMA}", or render the diagram at build time.`
+        'the diagram uses the ELK layout, which is not loaded. ' +
+        `Remove "${ELK_PRAGMA}", or load ELK: ${ELK_HELP_URL}`
       );
     }
     const reported = plantUmlErrorText(svg);

@@ -57,12 +57,37 @@ sniffing** rather than passing engine output straight through:
 - `!include` present with no store → error panel naming the include
 - error report, or a missing or unclosed block → error panel with the engine's own
   complaint
-- `!pragma layout elk` in the browser, where ELK is not available → error panel saying so
+- `!pragma layout elk` in the browser without [ELK](#elk-layout) → error panel saying so
 - Welcome placeholder → error panel
 - 0×0 result → error panel (a backstop; current engines no longer return one)
 
 Any of these SVGs reaching a reader's page is a **defect**, and the tests
 assert against it directly, using engine output captured verbatim.
+
+## ELK layout
+
+A diagram with `!pragma layout elk` is laid out by ELK instead of Graphviz. In
+Node this works by itself. In the browser, rendering is synchronous and cannot
+wait for ELK to load, so load it first and pass it in:
+
+```js
+import { loadElk, renderDiagram } from '@knowvah/plantuml-core/browser';
+
+const elk = await loadElk();
+document.body.innerHTML = renderDiagram(source, { elk });
+```
+
+ELK comes with the engine, so there is nothing more to install. It is large, and
+a bundler that splits code only loads it when `loadElk` is called. Diagrams
+without the pragma ignore it.
+
+| You use | Do this |
+| --- | --- |
+| `<plantuml-diagram>`, also in VitePress and Eleventy | `definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() })` |
+| `<PlantUmlDiagram>` in React or Docusaurus | Pass the [`elk` prop](https://github.com/knowvah/plantuml-plugins/tree/main/packages/react#elk-layout) |
+| `renderDiagramXdot` | Pass `elk` as for `renderDiagram` |
+
+Import `loadElk` from where you import the component.
 
 ## A diagram as a graph
 
