@@ -57,6 +57,7 @@ sniffing** rather than passing engine output straight through:
 - `!include` present with no store → error panel naming the include
 - error report, or a missing or unclosed block → error panel with the engine's own
   complaint
+- `!pragma layout elk` in the browser, where ELK is not available → error panel saying so
 - Welcome placeholder → error panel
 - 0×0 result → error panel (a backstop; current engines no longer return one)
 
