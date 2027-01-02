@@ -93,6 +93,28 @@ describe('renderDiagram — syntax errors (criterion 3)', () => {
   });
 });
 
+describe('renderDiagram — the ELK layout', () => {
+  const elk = (...lines: string[]): string =>
+    ['@startuml', '!pragma layout elk', ...lines, '@enduml'].join('\n');
+
+  it.each([
+    ['a component diagram', elk('[a] --> [b]')],
+    ['a class diagram', elk('class A', 'A --> B')],
+    ['a diagram whose own text has the word error', elk('[Error handler] --> [b]')],
+  ])('says that ELK is the reason for %s', (_, source) => {
+    const out = renderDiagram(source);
+    expect(out).toContain('plantuml-diagram-error');
+    expect(out).toContain(
+      '<strong>PlantUML error:</strong> the diagram uses the ELK layout, which is not available here. ' +
+        'Remove &quot;!pragma layout elk&quot;, or render the diagram at build time.<pre>',
+    );
+  });
+
+  it('draws a type that ignores the pragma', () => {
+    expect(svgTexts(renderDiagram(elk('A -> B')))).toEqual(expect.arrayContaining(['A', 'B']));
+  });
+});
+
 describe('renderDiagram — includes (criterion 4)', () => {
   const C4 = '@startuml\n!include <C4/C4_Context.puml>\nPerson(u,"U","d")\n@enduml';
 

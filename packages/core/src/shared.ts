@@ -195,6 +195,20 @@ export function plantUmlErrorText(svg: string): string | undefined {
   return undefined;
 }
 
+const ELK_PRAGMA = '!pragma layout elk';
+
+/**
+ * True when the diagram is fine but uses the ELK layout, which the engine's
+ * sync renderer does not have. The engine says so below its echo of the source,
+ * in words meant for its caller.
+ */
+function needsElk(svg: string): boolean {
+  for (const text of svgTexts(svg)) {
+    if (text.startsWith(`${ELK_PRAGMA} is not supported`)) return true;
+  }
+  return false;
+}
+
 /** What the engine draws when no `@start…`/`@end…` block could be read. */
 const NO_DIAGRAM_RE = /^(?:No valid @start\/@end found\b.*|@start\w+ without @end\w+)$/i;
 
@@ -289,6 +303,13 @@ export function svgProblem(svg: string): string | undefined {
   // would report "welcome placeholder" for a plain syntax error and throw away
   // the parser's actual complaint.
   if (isErrorDiagramSvg(svg)) {
+    // First, because plantUmlErrorText can pick a line of the echoed source.
+    if (needsElk(svg)) {
+      return (
+        'the diagram uses the ELK layout, which is not available here. ' +
+        `Remove "${ELK_PRAGMA}", or render the diagram at build time.`
+      );
+    }
     const reported = plantUmlErrorText(svg);
     return reported
       ? `PlantUML reported a syntax error: ${reported}`
