@@ -19,11 +19,11 @@ importers:
   packages/core:
     dependencies:
       '@knowvah/plantuml-engine':
-        specifier: ^0.14.0
-        version: 0.14.0
+        specifier: ^0.15.1
+        version: 0.15.1
       '@knowvah/plantuml-stdlib':
-        specifier: ^0.14.0
-        version: 0.14.0(@knowvah/plantuml-engine@0.14.0)
+        specifier: ^0.15.1
+        version: 0.15.1(@knowvah/plantuml-engine@0.15.1)
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -122,11 +122,11 @@ importers:
         version: link:../core
     devDependencies:
       '@knowvah/plantuml-stdlib-aws':
-        specifier: ^0.14.0
-        version: 0.14.0(@knowvah/plantuml-engine@0.14.0)
+        specifier: ^0.15.1
+        version: 0.15.1(@knowvah/plantuml-engine@0.15.1)
       '@knowvah/plantuml-stdlib-tupadr3':
-        specifier: ^0.14.0
-        version: 0.14.0(@knowvah/plantuml-engine@0.14.0)
+        specifier: ^0.15.1
+        version: 0.15.1(@knowvah/plantuml-engine@0.15.1)
       esbuild:
         specifier: ^0.28.1
         version: 0.28.2
@@ -261,8 +261,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@knowvah/plantuml-engine':
-        specifier: ^0.14.0
-        version: 0.14.0
+        specifier: ^0.15.1
+        version: 0.15.1
       '@knowvah/plantuml-grammar':
         specifier: ^1.1.0
         version: 1.1.0
@@ -270,8 +270,8 @@ importers:
         specifier: workspace:*
         version: link:../markdown-it
       '@knowvah/plantuml-stdlib':
-        specifier: ^0.14.0
-        version: 0.14.0(@knowvah/plantuml-engine@0.14.0)
+        specifier: ^0.15.1
+        version: 0.15.1(@knowvah/plantuml-engine@0.15.1)
     devDependencies:
       '@knowvah/dot-engine':
         specifier: 2.23.0
@@ -700,27 +700,27 @@ packages:
     resolution: {integrity: sha512-reslTCnHJlpD2dew7Wg29oqtPCmEibiArXydSZ2bb56CITdAX6MLlDLa3Zt/zd1MZ9DbYao+Cw6YODw1XufCyA==}
     engines: {node: '>=22.0.0'}
 
-  '@knowvah/plantuml-engine@0.14.0':
-    resolution: {integrity: sha512-JmRXvC2wmLbTCUSELyE1DC6IszF7IOyl7PiZtxNOkJyciChGx2lI2yyOPcuWOSTOAMzqXbIl26QhaLUfY73ivQ==}
+  '@knowvah/plantuml-engine@0.15.1':
+    resolution: {integrity: sha512-XoDy0GBjdHjw88Acr5iywh0nD1d+3p7gajhTK3mTz6LY3mVKGVSs8TQgonGfcH50OUpVcDU0A0dkED06KI/EbA==}
     engines: {node: '>=26'}
 
   '@knowvah/plantuml-grammar@1.1.0':
     resolution: {integrity: sha512-0TsW9qG8AqF2GEMa6TA29DLDciJXRA5ONC4Qm6Cd/PL0Dgz+yMUjAvmhbSs0+MGLanMByzeOz/IL/nxDVhQpNA==}
 
-  '@knowvah/plantuml-stdlib-aws@0.14.0':
-    resolution: {integrity: sha512-Q0AN0YJvH1DFvLWwA4PNsWTnCxQiy852/fOPnqmyJ6xTC9v1svKcfjDLHwQCjCm+okisUHqxZbY0EFQbORAaAg==}
+  '@knowvah/plantuml-stdlib-aws@0.15.1':
+    resolution: {integrity: sha512-IjWMkMGwSD4/+ZyF/REZ+FAT8EnOOwMdrVz9904ocJse4ub3ANhJm+paCa/T1kVejsQ3HtZ3yL1pgiydwCeBBQ==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.14.0
+      '@knowvah/plantuml-engine': ^0.15.1
 
-  '@knowvah/plantuml-stdlib-tupadr3@0.14.0':
-    resolution: {integrity: sha512-Wz+9kQDAm4qDir2rc4BEsbVr/6yHlzZdXHs+QW0N9Av1+toPkec7Ubi1Rf/M9t9VF5xJyPnvjYI1388z2ayXuQ==}
+  '@knowvah/plantuml-stdlib-tupadr3@0.15.1':
+    resolution: {integrity: sha512-kiJYDTLnPy3N20s9JuAi+eX4m3d88ngYuEbWAPlQ0/4CWSu7+jwZvji+st0E1n6p+EXSH93eQYmRb14oaBlDKA==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.14.0
+      '@knowvah/plantuml-engine': ^0.15.1
 
-  '@knowvah/plantuml-stdlib@0.14.0':
-    resolution: {integrity: sha512-l6d6Im6w/uB5CDQT8AgVgS7/JavvZylkJ+I8prY7u1Xluh/fLWvrOhfM+o2IM9nLmP+uV1dle0JDUBerfSX1bQ==}
+  '@knowvah/plantuml-stdlib@0.15.1':
+    resolution: {integrity: sha512-COWfLX7GqLJfetv5LU8cKa0YUUGl7q1o7noIwvmcHoTDN3btL5yOLRpFU5lL6J7lOcPgitz/HgRTOR9EVDekZg==}
     peerDependencies:
-      '@knowvah/plantuml-engine': ^0.14.0
+      '@knowvah/plantuml-engine': ^0.15.1
 
   '@loaders.gl/core@4.5.5':
     resolution: {integrity: sha512-rmmYdPhB62htKWYDo2Ov8yRcZG2/NwBGnoidQMEnVTGfx6FX/1qkTU48+0DToxnLhJTnDjzDw+1J66bekWdZ/A==}
@@ -3103,7 +3103,7 @@ snapshots:
 
   '@knowvah/elk-engine@1.4.0': {}
 
-  '@knowvah/plantuml-engine@0.14.0':
+  '@knowvah/plantuml-engine@0.15.1':
     dependencies:
       '@knowvah/dot-engine': 2.23.0
       '@knowvah/elk-engine': 1.4.0
@@ -3115,17 +3115,17 @@ snapshots:
 
   '@knowvah/plantuml-grammar@1.1.0': {}
 
-  '@knowvah/plantuml-stdlib-aws@0.14.0(@knowvah/plantuml-engine@0.14.0)':
+  '@knowvah/plantuml-stdlib-aws@0.15.1(@knowvah/plantuml-engine@0.15.1)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.14.0
+      '@knowvah/plantuml-engine': 0.15.1
 
-  '@knowvah/plantuml-stdlib-tupadr3@0.14.0(@knowvah/plantuml-engine@0.14.0)':
+  '@knowvah/plantuml-stdlib-tupadr3@0.15.1(@knowvah/plantuml-engine@0.15.1)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.14.0
+      '@knowvah/plantuml-engine': 0.15.1
 
-  '@knowvah/plantuml-stdlib@0.14.0(@knowvah/plantuml-engine@0.14.0)':
+  '@knowvah/plantuml-stdlib@0.15.1(@knowvah/plantuml-engine@0.15.1)':
     dependencies:
-      '@knowvah/plantuml-engine': 0.14.0
+      '@knowvah/plantuml-engine': 0.15.1
 
   '@loaders.gl/core@4.5.5':
     dependencies:

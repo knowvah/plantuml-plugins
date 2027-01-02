@@ -37,8 +37,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@knowvah/plantuml-engine": "^0.14.0",
-    "@knowvah/plantuml-stdlib": "^0.14.0"
+    "@knowvah/plantuml-engine": "^0.15.1",
+    "@knowvah/plantuml-stdlib": "^0.15.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

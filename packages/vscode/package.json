@@ -153,10 +153,10 @@
   },
   "dependencies": {
     "@knowvah/plantuml-core": "workspace:*",
-    "@knowvah/plantuml-engine": "^0.14.0",
+    "@knowvah/plantuml-engine": "^0.15.1",
     "@knowvah/plantuml-grammar": "^1.1.0",
     "@knowvah/plantuml-markdown-it": "workspace:*",
-    "@knowvah/plantuml-stdlib": "^0.14.0"
+    "@knowvah/plantuml-stdlib": "^0.15.1"
   },
   "devDependencies": {
     "@knowvah/dot-engine": "2.23.0",
