@@ -10,6 +10,7 @@
  */
 import * as vscode from 'vscode';
 import type { MarkdownIt } from 'markdown-it';
+import { loadElk } from '@knowvah/plantuml-core/browser';
 import { CheckService } from './check-service.js';
 import { Diagnostics, LANGUAGE_ID, VALIDATION_SETTING } from './diagnostics.js';
 import { registerExplorer, type ExplorerFeature } from './explorer-commands.js';
@@ -53,7 +54,7 @@ function registerDiagnostics(
   workspace.textDocuments.forEach((document) => diagnostics.opened(document));
 }
 
-export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi {
+export async function activate(context: vscode.ExtensionContext): Promise<PlantUmlExtensionApi> {
   const workerPath = vscode.Uri.joinPath(
     context.extensionUri,
     'dist',
@@ -98,9 +99,11 @@ export function activate(context: vscode.ExtensionContext): PlantUmlExtensionApi
     }),
   );
 
+  // Last, so that nothing above waits for it.
+  const elk = await loadElk();
   return {
     extendMarkdownIt: (md: MarkdownIt) =>
-      extendMarkdownIt(md, { theme: configuredTheme, enabled: markdownEnabled }),
+      extendMarkdownIt(md, { theme: configuredTheme, enabled: markdownEnabled, elk }),
     ...(context.extensionMode === vscode.ExtensionMode.Test && { explorer }),
   };
 }

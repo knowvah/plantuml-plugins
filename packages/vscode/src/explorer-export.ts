@@ -7,11 +7,6 @@ import type { XdotResponse } from './worker-request.js';
 const NO_GRAPH =
   'The explorer cannot show this type of diagram. It shows sequence, class, object, component, ' +
   'deployment, use case, state and activity diagrams. The preview shows all types.';
-/** In the engine's own message when a diagram needs ELK, which the explorer does not load. */
-const ELK_PRAGMA = '!pragma layout elk';
-const NO_ELK =
-  'The explorer cannot show a diagram that uses the ELK layout. ' +
-  `Remove "${ELK_PRAGMA}" to explore it, or use the preview.`;
 const EMPTY = 'The diagram is empty.';
 const OUT_OF_TIME = `The layout was stopped after ${XDOT_LIMIT_HOURS} hours.`;
 
@@ -24,9 +19,6 @@ function describeError(
   { reason, message, line }: Extract<DiagramXdot, { kind: 'error' }>,
   firstLine: number,
 ): Export {
-  if (reason === 'internal' && message.includes(ELK_PRAGMA)) {
-    return { ok: false, message: NO_ELK, problem: 'ELK layout' };
-  }
   const problem = `error (${reason})`;
   if (line === undefined) return { ok: false, message, problem };
   const lineInFile = firstLine + line;

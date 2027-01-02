@@ -64,6 +64,16 @@ export default {
 };
 ```
 
+Client-mode diagrams with `!pragma layout elk` need ELK, which is large and so
+not loaded by default. Import `loadElk` as well, and replace `enhanceApp`:
+
+```ts
+async enhanceApp() {
+  if (import.meta.env.SSR) return;
+  definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() });
+},
+```
+
 ## Without VitePress
 
 The `markdown.config` fragment and the raw fence installer are exported

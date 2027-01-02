@@ -18,14 +18,22 @@
  * import { definePlantUmlDiagram } from '@knowvah/plantuml-core/element';
  * definePlantUmlDiagram();
  * ```
+ *
+ * For diagrams with `!pragma layout elk`, pass `{ elk: await loadElk() }` as
+ * the second argument.
  */
-import { renderDiagram, type BrowserRenderOptions } from './browser.js';
+import { renderDiagram, type BrowserRenderOptions, type ElkBackend } from './browser.js';
 import { DEFAULT_WRAPPER_CLASS, errorPanelHtml, type ThemeName } from './shared.js';
+
+export { loadElk, type ElkBackend } from './browser.js';
 
 const THEMES: readonly string[] = ['default', 'dark', 'sketchy', 'monochrome'];
 
 export class PlantUmlDiagramElement extends HTMLElement {
   static readonly observedAttributes = ['source', 'src', 'theme', 'wrapper-class'];
+
+  /** Used by every element of this class. Set by {@link definePlantUmlDiagram}. */
+  static elk?: ElkBackend;
 
   /** Guards against a slow `src` fetch overwriting a newer render. */
   #renderToken = 0;
@@ -46,6 +54,7 @@ export class PlantUmlDiagramElement extends HTMLElement {
     const theme = this.getAttribute('theme');
     return {
       wrapperClass: this.getAttribute('wrapper-class') ?? DEFAULT_WRAPPER_CLASS,
+      elk: PlantUmlDiagramElement.elk,
       ...(theme !== null && THEMES.includes(theme)
         ? { theme: theme as ThemeName }
         : {}),
@@ -87,8 +96,15 @@ export class PlantUmlDiagramElement extends HTMLElement {
  * Register `<plantuml-diagram>` (or a custom tag). A no-op where
  * `customElements` is unavailable or the tag is already defined, so it is safe
  * to call from more than one bundle on the same page.
+ *
+ * `elk` is the result of `await loadElk()`. It applies to what is drawn after
+ * this call, also when the tag is already defined.
  */
-export function definePlantUmlDiagram(tag = 'plantuml-diagram'): void {
+export function definePlantUmlDiagram(
+  tag = 'plantuml-diagram',
+  { elk }: { elk?: ElkBackend } = {},
+): void {
+  if (elk !== undefined) PlantUmlDiagramElement.elk = elk;
   if (typeof customElements !== 'undefined' && !customElements.get(tag)) {
     customElements.define(tag, PlantUmlDiagramElement);
   }

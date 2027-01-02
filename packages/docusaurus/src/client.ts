@@ -10,5 +10,5 @@
  * export default { ...MDXComponents, PlantUmlDiagram };
  * ```
  */
-export { PlantUmlDiagram, default } from '@knowvah/plantuml-react';
-export type { PlantUmlDiagramProps, ThemeName } from '@knowvah/plantuml-react';
+export { PlantUmlDiagram, loadElk, default } from '@knowvah/plantuml-react';
+export type { ElkBackend, PlantUmlDiagramProps, ThemeName } from '@knowvah/plantuml-react';

@@ -72,11 +72,9 @@ describe.concurrent('an export', () => {
   });
 
   it.each([uml('!pragma layout elk', '[a] --> [b]'), uml('!pragma layout elk', 'class A', 'A --> B')])(
-    'blames the ELK layout, not the type, for %j',
+    'gives the graph of a diagram with the ELK layout: %j',
     async (source) => {
-      const result = await run(source);
-      expect(result).toMatchObject({ ok: false, problem: 'ELK layout' });
-      expect(textOf(result)).toContain('!pragma layout elk');
+      expect(await run(source)).toMatchObject({ ok: true, nodes: 2, edges: 1 });
     },
   );
 

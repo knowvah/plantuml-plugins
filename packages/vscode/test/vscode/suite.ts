@@ -240,6 +240,7 @@ describe('the explorer', () => {
     ['sequence', uml('Ann -> Bob : hello'), { status: 'ready', nodes: 2, edges: 1 }],
     ['class', uml('class Ann', 'class Bob', 'Ann --> Bob'), { status: 'ready', nodes: 2, edges: 1 }],
     ['state', uml('[*] --> Idle', 'Idle --> Busy'), { status: 'ready', nodes: 3, edges: 2 }],
+    ['ELK', uml('!pragma layout elk', '[Ann] --> [Bob]'), { status: 'ready', nodes: 2, edges: 1 }],
   ];
   for (const [type, source, expected] of TYPES) {
     it(`opens a ${type} diagram`, async () => {
@@ -350,6 +351,13 @@ describe('the Markdown preview', () => {
     assert.equal(html.match(/<svg/g)?.length, 2, html);
     assert.match(html, /Zoe/);
     assert.match(html, /Gus/);
+  });
+
+  it('draws a diagram with the ELK layout', async () => {
+    const elk = '@startuml\n!pragma layout elk\n[Ivy] --> [Jan]\n@enduml';
+    const source = `${FENCE}plantuml\n${elk}\n${FENCE}\n`;
+    const html = await vscode.commands.executeCommand<string>('markdown.api.render', source);
+    assert.match(html, /<svg[\s\S]*Ivy[\s\S]*<\/svg>/);
   });
 
   it('leaves fences alone when turned off', async () => {

@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import MarkdownIt, { type MarkdownIt as MarkdownItInstance } from 'markdown-it';
 import { describe, expect, it } from 'vitest';
+import { loadElk } from '@knowvah/plantuml-core/browser';
 import { extendMarkdownIt } from './markdown.js';
 
 const GOOD = '@startuml\nA -> B\n@enduml';
@@ -46,6 +47,13 @@ describe('markdown preview rendering (criterion 4)', () => {
   it('leaves no-render fences as source', () => {
     expect(render('plantuml no-render')).not.toContain('<svg');
   });
+});
+
+it('draws a diagram with the ELK layout', async () => {
+  const md = extendMarkdownIt(new MarkdownIt(), { elk: await loadElk() });
+  const out = md.render(fence('plantuml', '@startuml\n!pragma layout elk\n[a] --> [b]\n@enduml'));
+  expect(out).toContain('<svg');
+  expect(out).not.toContain('plantuml-diagram-error');
 });
 
 describe('errors are visible (criterion 5)', () => {

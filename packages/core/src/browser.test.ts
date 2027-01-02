@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { renderDiagram, renderDiagramXdot } from './browser.js';
+import { loadElk, renderDiagram, renderDiagramXdot } from './browser.js';
 
 const GOOD = '@startuml\nA -> B\n@enduml';
 const SYNTAX_ERROR = '@startuml\nclazz Foo {\n@enduml';
@@ -93,10 +93,11 @@ describe('renderDiagram — syntax errors (criterion 3)', () => {
   });
 });
 
-describe('renderDiagram — the ELK layout', () => {
-  const elk = (...lines: string[]): string =>
-    ['@startuml', '!pragma layout elk', ...lines, '@enduml'].join('\n');
+/** A diagram that asks for the ELK layout. */
+const elk = (...lines: string[]): string =>
+  ['@startuml', '!pragma layout elk', ...lines, '@enduml'].join('\n');
 
+describe('renderDiagram — the ELK layout', () => {
   it.each([
     ['a component diagram', elk('[a] --> [b]')],
     ['a class diagram', elk('class A', 'A --> B')],
@@ -105,9 +106,28 @@ describe('renderDiagram — the ELK layout', () => {
     const out = renderDiagram(source);
     expect(out).toContain('plantuml-diagram-error');
     expect(out).toContain(
-      '<strong>PlantUML error:</strong> the diagram uses the ELK layout, which is not available here. ' +
-        'Remove &quot;!pragma layout elk&quot;, or render the diagram at build time.<pre>',
+      '<strong>PlantUML error:</strong> the diagram uses the ELK layout, which is not loaded. ' +
+        'Remove &quot;!pragma layout elk&quot;, or load ELK: ' +
+        'https://github.com/knowvah/plantuml-plugins/tree/main/packages/core#elk-layout<pre>',
     );
+  });
+
+  it('links to a section that the README has', () => {
+    const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+    expect(readme).toMatch(/^## ELK layout$/m);
+  });
+
+  it.each([
+    ['a component diagram', elk('[a] --> [b]'), ['a', 'b']],
+    ['a class diagram', elk('class A', 'A --> B'), ['A', 'B']],
+  ])('draws %s when ELK is passed in', async (_, source, names) => {
+    const out = renderDiagram(source, { elk: await loadElk() });
+    expect(out.startsWith('<svg')).toBe(true);
+    expect(svgTexts(out)).toEqual(expect.arrayContaining(names));
+  });
+
+  it('draws a diagram without the pragma the same with ELK as without', async () => {
+    expect(renderDiagram(GOOD, { elk: await loadElk() })).toBe(renderDiagram(GOOD));
   });
 
   it('draws a type that ignores the pragma', () => {
@@ -234,6 +254,14 @@ describe('renderDiagramXdot', () => {
     expect(renderDiagramXdot(source)).toEqual([
       { kind: 'error', reason: 'source', message: 'Syntax Error?', line },
     ]);
+  });
+
+  it('gives the graph of an ELK diagram when ELK is passed in', async () => {
+    const source = elk('[one] --> [two]');
+    expect(renderDiagramXdot(source, { elk: await loadElk() })).toMatchObject([
+      { kind: 'graph', nodes: 2, edges: 1 },
+    ]);
+    expect(renderDiagramXdot(source)).toMatchObject([{ kind: 'error', reason: 'internal' }]);
   });
 
   it('gives one graph per page', () => {

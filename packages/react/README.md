@@ -24,6 +24,7 @@ affect output, so re-rendering a parent does not re-render the diagram.
 | `theme` | `'default' \| 'dark' \| 'sketchy' \| 'monochrome'` | `'default'` | |
 | `className` | `string` | `'plantuml-diagram'` | Error panel uses `<class>-error` |
 | `includeStore` | `Record<string, string>` | — | Pre-resolved includes; see below |
+| `elk` | `ElkBackend` | — | Needed for `!pragma layout elk`; see below |
 
 ## `!include` needs a store
 
@@ -47,6 +48,24 @@ literal on every render defeats memoization.
 
 For diagrams with includes you do not want to pre-resolve, render at build time
 instead, through one of the site-generator adapters.
+
+## ELK layout
+
+A diagram with `!pragma layout elk` renders an error panel until you load ELK and
+pass it in. Load it once, and only if you have such diagrams, because it is large:
+
+```tsx
+import { useEffect, useState } from 'react';
+import { PlantUmlDiagram, loadElk, type ElkBackend } from '@knowvah/plantuml-react';
+
+function ElkDiagram({ source }: { source: string }) {
+  const [elk, setElk] = useState<ElkBackend>();
+  useEffect(() => {
+    void loadElk().then(setElk);
+  }, []);
+  return elk ? <PlantUmlDiagram source={source} elk={elk} /> : null;
+}
+```
 
 ## Errors are the output, not an exception
 

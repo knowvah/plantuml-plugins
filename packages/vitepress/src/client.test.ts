@@ -6,7 +6,7 @@
  * test rather than an assumption.
  */
 import { describe, expect, it } from 'vitest';
-import { definePlantUmlDiagram, PlantUmlDiagramElement } from './client.js';
+import { definePlantUmlDiagram, loadElk, PlantUmlDiagramElement } from './client.js';
 
 describe('client entry', () => {
   it('re-exports the element class and its registrar', () => {
@@ -20,6 +20,14 @@ describe('client entry', () => {
 
     const el = document.createElement('plantuml-diagram');
     el.setAttribute('source', '@startuml\nA -> B\n@enduml');
+    document.body.append(el);
+    expect(el.shadowRoot?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('draws an ELK diagram with the ELK that it exports', async () => {
+    definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() });
+    const el = document.createElement('plantuml-diagram');
+    el.setAttribute('source', '@startuml\n!pragma layout elk\n[a] --> [b]\n@enduml');
     document.body.append(el);
     expect(el.shadowRoot?.querySelector('svg')).not.toBeNull();
   });

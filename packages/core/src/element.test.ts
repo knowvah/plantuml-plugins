@@ -5,7 +5,7 @@
  * every assertion reaches through `shadowRoot` rather than `innerHTML`.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlantUmlDiagramElement, definePlantUmlDiagram } from './element.js';
+import { PlantUmlDiagramElement, definePlantUmlDiagram, loadElk } from './element.js';
 
 definePlantUmlDiagram();
 
@@ -45,6 +45,29 @@ describe('registration', () => {
       'theme',
       'wrapper-class',
     ]);
+  });
+});
+
+describe('the ELK layout', () => {
+  const ELK = '@startuml\n!pragma layout elk\n[a] --> [b]\n@enduml';
+
+  afterEach(() => {
+    PlantUmlDiagramElement.elk = undefined;
+  });
+
+  it('shows a panel without ELK', () => {
+    expect(shadowHtml(mount({ source: ELK }))).toContain('ELK layout, which is not loaded');
+  });
+
+  it('draws with the ELK given at registration, also if the tag exists already', async () => {
+    definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() });
+    expect(mount({ source: ELK }).shadowRoot?.querySelector('svg')).not.toBeNull();
+  });
+
+  it('keeps the ELK it has when registered again without', async () => {
+    definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() });
+    definePlantUmlDiagram();
+    expect(mount({ source: ELK }).shadowRoot?.querySelector('svg')).not.toBeNull();
   });
 });
 
