@@ -11,6 +11,12 @@
     "@knowvah/plantuml-engine",
     "render"
   ],
+  "homepage": "https://github.com/knowvah/plantuml-plugins/tree/main/packages/core#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/knowvah/plantuml-plugins.git",
+    "directory": "packages/core"
+  },
   "files": [
     "dist",
     "README.md",
@@ -47,6 +53,9 @@
     "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vitest": "^5.1.2"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "engines": {
     "node": ">=22.0.0"
