@@ -19,13 +19,14 @@
  * already the designed output.
  */
 import React, { useMemo } from 'react';
-import { renderDiagram } from '@knowvah/plantuml-core/browser';
+import { renderDiagram, type ElkBackend } from '@knowvah/plantuml-core/browser';
 // Type-only, and therefore erased at compile time — no Node built-in reaches
 // the browser bundle. Core's `./browser` entry does not re-export ThemeName,
 // and this package may not modify core to make it do so.
 import type { ThemeName } from '@knowvah/plantuml-core';
 
 export type { ThemeName } from '@knowvah/plantuml-core';
+export { loadElk, type ElkBackend } from '@knowvah/plantuml-core/browser';
 
 export interface PlantUmlDiagramProps {
   /** PlantUML source. Auto-wrapped in `@startuml`/`@enduml` when bare. */
@@ -42,6 +43,11 @@ export interface PlantUmlDiagramProps {
    * using `!include` renders an error panel naming the path.
    */
   includeStore?: Record<string, string>;
+  /**
+   * The result of `await loadElk()`. Diagrams with `!pragma layout elk` need it,
+   * and render an error panel without it.
+   */
+  elk?: ElkBackend;
 }
 
 export function PlantUmlDiagram({
@@ -49,10 +55,11 @@ export function PlantUmlDiagram({
   theme = 'default',
   className = 'plantuml-diagram',
   includeStore,
+  elk,
 }: PlantUmlDiagramProps): React.ReactElement {
   const html = useMemo(
-    () => renderDiagram(source, { theme, wrapperClass: className, includeStore }),
-    [source, theme, className, includeStore],
+    () => renderDiagram(source, { theme, wrapperClass: className, includeStore, elk }),
+    [source, theme, className, includeStore, elk],
   );
 
   return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />;

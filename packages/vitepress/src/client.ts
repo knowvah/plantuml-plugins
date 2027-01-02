@@ -17,5 +17,7 @@
  */
 export {
   definePlantUmlDiagram,
+  loadElk,
   PlantUmlDiagramElement,
+  type ElkBackend,
 } from '@knowvah/plantuml-core/element';

@@ -61,6 +61,10 @@ import { PlantUmlDiagram } from '@knowvah/docusaurus-plugin-plantuml/client';
 export default { ...MDXComponents, PlantUmlDiagram };
 ```
 
+Client-mode diagrams with `!pragma layout elk` need ELK, which is large and so
+not loaded by default. Register a component that loads it and passes it on, as in
+the [React package](../react#elk-layout). `loadElk` is exported here too.
+
 ## Options
 
 `renderLanguage`, `aliases`, `mode`, `theme`, `wrapperClass`, `onError`,

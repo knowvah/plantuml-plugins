@@ -7,7 +7,7 @@
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlantUmlDiagram } from './index.js';
+import { PlantUmlDiagram, loadElk } from './index.js';
 
 const GOOD = '@startuml\nA -> B\n@enduml';
 const SYNTAX_ERROR = '@startuml\nclazz Foo {\n@enduml';
@@ -31,6 +31,18 @@ afterEach(() => {
   act(() => root?.unmount());
   container?.remove();
   vi.restoreAllMocks();
+});
+
+describe('the ELK layout', () => {
+  const ELK = '@startuml\n!pragma layout elk\n[a] --> [b]\n@enduml';
+
+  it('shows a panel until ELK is passed in, then the diagram', async () => {
+    const el = mount(<PlantUmlDiagram source={ELK} />);
+    expect(el.textContent).toContain('ELK layout, which is not loaded');
+    rerender(<PlantUmlDiagram source={ELK} elk={await loadElk()} />);
+    expect(el.querySelector('svg')).not.toBeNull();
+    expect(el.textContent).not.toContain('ELK layout');
+  });
 });
 
 describe('rendering (criterion 1)', () => {

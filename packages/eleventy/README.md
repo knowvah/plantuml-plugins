@@ -48,6 +48,14 @@ import { definePlantUmlDiagram } from '@knowvah/eleventy-plugin-plantuml/client'
 definePlantUmlDiagram();
 ```
 
+Client-mode diagrams with `!pragma layout elk` need ELK, which is large and so
+not loaded by default:
+
+```js
+import { definePlantUmlDiagram, loadElk } from '@knowvah/eleventy-plugin-plantuml/client';
+definePlantUmlDiagram('plantuml-diagram', { elk: await loadElk() });
+```
+
 ## Options
 
 Everything `@knowvah/plantuml-markdown-it` accepts: `renderLanguage`, `aliases`,
