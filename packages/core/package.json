@@ -1,6 +1,6 @@
 {
   "name": "@knowvah/plantuml-core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Framework-agnostic PlantUML → SVG render engine for static-site, editor and IDE plugins, powered by the pure-TypeScript @knowvah/plantuml-engine.",
   "type": "module",
   "license": "MIT",
