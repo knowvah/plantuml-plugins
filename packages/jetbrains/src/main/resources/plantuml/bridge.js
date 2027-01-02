@@ -51,9 +51,18 @@
     return window.PlantUmlCore;
   }
 
+  /**
+   * The ELK layout engine, once a diagram has needed it. It is in the bundle, but
+   * starting it takes time that most documents do not need to spend.
+   */
+  var elk;
+
+  /** The source last rendered into each element. */
+  var latestSource = new WeakMap();
+
   /** Merge caller options with the seeded include store. */
   function optionsWith(opts) {
-    var merged = { includeStore: includeStore };
+    var merged = { includeStore: includeStore, elk: elk };
     if (opts) {
       if (opts.theme) merged.theme = opts.theme;
       if (opts.wrapperClass) merged.wrapperClass = opts.wrapperClass;
@@ -67,10 +76,22 @@
    * Render `source` into `el`, replacing its contents. Never throws: the
    * renderer returns error-panel markup for a bad diagram, and that markup is
    * what gets inserted (D2).
+   *
+   * Anything but an SVG may be a diagram that needs ELK, also through an include,
+   * so the first one loads ELK and is rendered again.
    */
   function renderInto(el, source, opts) {
     if (!el) return;
-    el.innerHTML = core().renderDiagram(source, optionsWith(opts));
+    latestSource.set(el, source);
+    var html = core().renderDiagram(source, optionsWith(opts));
+    el.innerHTML = html;
+    if (elk || html.indexOf('<svg') === 0) return;
+    core().loadElk().then(function (loaded) {
+      elk = loaded;
+      // The editor may have put other text here in the meantime.
+      if (latestSource.get(el) !== source) return;
+      el.innerHTML = core().renderDiagram(source, optionsWith(opts));
+    });
   }
 
   /**

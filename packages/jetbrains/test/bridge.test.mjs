@@ -14,7 +14,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const RES = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -115,6 +115,42 @@ describe('renderInto (criterion 2)', () => {
 
   it('ignores a null element rather than throwing into JCEF', () => {
     expect(() => window.PlantUmlBridge.renderInto(null, GOOD)).not.toThrow();
+  });
+});
+
+describe('the ELK layout', () => {
+  const ELK = '@startuml\n!pragma layout elk\n[elkOne] --> [elkTwo]\n@enduml';
+  const PANEL = '.plantuml-diagram-error';
+
+  it('draws the diagram once ELK is loaded, and at once from then on', async () => {
+    const el = document.createElement('div');
+    window.PlantUmlBridge.renderInto(el, ELK);
+    await vi.waitFor(() => expect(el.querySelector('svg')).not.toBeNull());
+    expect(el.textContent).toContain('elkOne');
+
+    const second = document.createElement('div');
+    window.PlantUmlBridge.renderInto(second, ELK);
+    expect(second.querySelector('svg')).not.toBeNull();
+  });
+
+  it('does not put an old diagram over a newer one', async () => {
+    loadScript('bridge.js'); // A new bridge, which has not loaded ELK yet.
+    window.PlantUmlBridge.stop();
+    const el = document.createElement('div');
+    window.PlantUmlBridge.renderInto(el, ELK);
+    expect(el.querySelector(PANEL)).not.toBeNull();
+    window.PlantUmlBridge.renderInto(el, GOOD);
+    const other = document.createElement('div');
+    window.PlantUmlBridge.renderInto(other, ELK);
+    await vi.waitFor(() => expect(other.querySelector('svg')).not.toBeNull());
+    expect(el.textContent).not.toContain('elkOne');
+  });
+
+  it('keeps the panel of a diagram that is wrong', async () => {
+    const el = document.createElement('div');
+    window.PlantUmlBridge.renderInto(el, SYNTAX_ERROR);
+    await window.PlantUmlCore.loadElk();
+    expect(el.querySelector(PANEL)).not.toBeNull();
   });
 });
 

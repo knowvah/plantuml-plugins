@@ -18,8 +18,13 @@ export function xdotPages(
 }
 
 /** One page of a diagram, counted from 0. A diagram that gives no graph has one result for all pages. */
-export function xdotPage(source: string, page: number, basePath?: string): DiagramXdot {
-  const pages = xdotPages(source, basePath);
+export function xdotPage(
+  source: string,
+  page: number,
+  basePath?: string,
+  draw?: typeof renderDiagramXdot,
+): DiagramXdot {
+  const pages = xdotPages(source, basePath, draw);
   if (pages.length === 1 && pages[0].kind !== 'graph') return pages[0];
   return (
     pages[page] ?? {

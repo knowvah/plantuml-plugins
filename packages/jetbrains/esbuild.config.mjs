@@ -29,14 +29,14 @@ const SIDECAR = `${BUNDLE}.sha256`;
 const watch = process.argv.includes('--watch');
 
 /**
- * The bundle's only job is to put the render function on `window`. bridge.js —
+ * The bundle's only job is to put the render functions on `window`. bridge.js —
  * a separate, unbundled resource — drives it. Keeping them apart means the
  * bridge stays readable and hand-editable while the 2.6 MB engine stays a build
  * artifact.
  */
 const ENTRY = [
-  "import { renderDiagram } from '@knowvah/plantuml-core/browser';",
-  'window.PlantUmlCore = { renderDiagram };',
+  "import { loadElk, renderDiagram } from '@knowvah/plantuml-core/browser';",
+  'window.PlantUmlCore = { loadElk, renderDiagram };',
 ].join('\n');
 
 /** @type {import('esbuild').BuildOptions} */

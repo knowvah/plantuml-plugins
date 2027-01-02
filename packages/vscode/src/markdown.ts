@@ -19,6 +19,7 @@ import {
   type ThemeName,
 } from '@knowvah/plantuml-core';
 import { plantumlMarkdown } from '@knowvah/plantuml-markdown-it';
+import type { ElkBackend } from '@knowvah/plantuml-core/browser';
 import { renderSource } from './render-source.js';
 
 /** Read on every render, so that a changed setting needs no window reload. */
@@ -26,6 +27,8 @@ export interface MarkdownSettings {
   theme(): string;
   /** Whether to draw fences at all, or leave them to another extension. */
   enabled(): boolean;
+  /** Loaded beforehand, because this preview cannot wait for it. */
+  elk?: ElkBackend;
 }
 
 const DEFAULTS: MarkdownSettings = { theme: () => 'default', enabled: () => true };
@@ -65,14 +68,14 @@ export function extendMarkdownIt(
   md: MarkdownIt,
   settings: Partial<MarkdownSettings> = {},
 ): MarkdownIt {
-  const { theme: configuredTheme, enabled } = { ...DEFAULTS, ...settings };
+  const { theme: configuredTheme, enabled, elk } = { ...DEFAULTS, ...settings };
   const original = md.renderer.rules.fence!;
   md.use(plantumlMarkdown, {
     // Client mode means "ask the emitter now", without a preload step.
     mode: 'client',
     emitClient: (source, fenceTheme, { wrapperClass }, env) => {
       const theme = fenceTheme === 'default' ? (configuredTheme() as ThemeName) : fenceTheme;
-      return renderSource(source, { theme, wrapperClass, basePath: folderOf(env) });
+      return renderSource(source, { theme, wrapperClass, basePath: folderOf(env), elk });
     },
   });
   const ours = md.renderer.rules.fence!;

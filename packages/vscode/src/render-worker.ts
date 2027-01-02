@@ -10,6 +10,7 @@
  */
 import { parentPort } from 'node:worker_threads';
 import { renderPlantUmlHtml } from '@knowvah/plantuml-core';
+import { loadElk, renderDiagramXdot, type DiagramXdot } from '@knowvah/plantuml-core/browser';
 import { check } from './check.js';
 import { renderSource } from './render-source.js';
 import type {
@@ -17,21 +18,28 @@ import type {
   RenderRequest,
   RenderResponse,
   WorkerRequest,
+  XdotRequest,
   XdotResponse,
 } from './worker-request.js';
 import { xdotPage } from './xdot.js';
 
 /**
- * The async renderer comes first, since it alone can load the ELK layout engine.
- * It gives up on the whole file at the first problem. `renderSource` then draws
+ * The async renderer comes first, since it alone can fetch. It gives up on the whole file at the first problem. `renderSource` then draws
  * the diagrams that are fine, and explains the others in terms of the editor.
  */
 async function render({ source, theme = 'default', basePath }: RenderRequest): Promise<string> {
   try {
     return await renderPlantUmlHtml(source, { theme, basePath, onError: 'throw' });
   } catch {
-    return renderSource(source, { theme, basePath });
+    return renderSource(source, { theme, basePath, elk: await loadElk() });
   }
+}
+
+async function xdot({ source, page, basePath }: XdotRequest): Promise<DiagramXdot> {
+  const elk = await loadElk();
+  return xdotPage(source, page, basePath, (text, options) =>
+    renderDiagramXdot(text, { ...options, elk }),
+  );
 }
 
 // The host's own time limit applies, so none is set here.
@@ -44,7 +52,7 @@ async function answer(
     case 'check':
       return { ok: true, problems: check(request.source, request.basePath) };
     case 'xdot':
-      return { ok: true, result: xdotPage(request.source, request.page, request.basePath) };
+      return { ok: true, result: await xdot(request) };
   }
 }
 

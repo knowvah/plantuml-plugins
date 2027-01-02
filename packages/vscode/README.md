@@ -52,8 +52,7 @@ from a list that starts with the one at the cursor. The extension also offers
 the explorer when the preview runs out of time, once per file in each session.
 
 - **Types:** sequence, class, object, component, deployment, use case, state and
-  activity diagrams. The others, and diagrams with `!pragma layout elk`, only
-  show in the preview.
+  activity diagrams. The others only show in the preview.
 - **Search** for a name with the button in the corner, and pick a match to see
   its details. **Focus** keeps detail around one part and merges the rest.
 - **A large layout can take minutes.** The explorer shows the time it has taken,

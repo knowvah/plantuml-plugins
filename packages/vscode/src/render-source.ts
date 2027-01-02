@@ -6,7 +6,7 @@ import {
   escapeHtml,
   type ThemeName,
 } from '@knowvah/plantuml-core';
-import { renderDiagram } from '@knowvah/plantuml-core/browser';
+import { renderDiagram, type ElkBackend } from '@knowvah/plantuml-core/browser';
 import { splitDiagrams } from './diagrams.js';
 import { Includes } from './includes.js';
 
@@ -15,6 +15,8 @@ export interface RenderSourceOptions {
   wrapperClass?: string;
   /** The folder that relative includes start from, if the document is on disk. */
   basePath?: string;
+  /** For diagrams with the ELK layout. */
+  elk?: ElkBackend;
 }
 
 function renderOne(source: string, options: RenderSourceOptions): string {
@@ -24,6 +26,7 @@ function renderOne(source: string, options: RenderSourceOptions): string {
     theme: options.theme,
     wrapperClass: cls,
     includeStore: includes,
+    elk: options.elk,
   });
   if (html.startsWith('<svg')) return `<div class="${escapeHtml(cls)}">${html}</div>\n`;
   const problem = includes.problem();
